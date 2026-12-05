@@ -15,6 +15,7 @@ python3 -I "<this skill's folder>/scripts/build_guiasapp.py" "WORK/guide.json" -
 Put the real path in place of `<this skill's folder>`, and do not `cd` into the skill. `WORK` is the absolute path of the work folder next to the course files. `CHECKOUT` is the checkout from step 1; the script only reads its route folders. `DIR` must exist; use a new empty folder outside the checkout, because the files at its root are overwritten. The script validates first and refuses, writing nothing, when:
 
 - the guide is invalid, or modules are not numbered 1 to N in order;
+- `meta.level` or `meta.tags` is missing;
 - `CHECKOUT` has no `src/app`, or `meta.id` is the name or the beginning of a route folder there (route groups `(x)` and params `[x]` are looked through);
 - `DIR/<id>` already exists.
 
@@ -24,20 +25,38 @@ It writes:
 
 | File | What it is |
 | --- | --- |
-| `<id>/page.tsx` | Course index |
+| `<id>/page.tsx` | Course index: progress bar, a "start" or "continue" button, how to study each module, and the modules with the completed ones marked |
 | `<id>/modulo-N/page.tsx` | One page per module |
-| `<id>/simulacro/page.tsx` | Mock exam, which does not count as a module |
-| `courses-entry.ts` | Snippets to paste into the registry, the labels and the protected routes. Not a page. |
-| `course.sql` | One catalog row with `status='draft'` and `visible=false` |
+| `<id>/simulacro/page.tsx` | Mock exam, which does not count as a module: instructions, the questions and, when the guide has them, the writing problems with their AI review |
+| `courses-entry.ts` | Snippets to paste into the registry (with `completeOnQuiz` and `privateCard`), the labels and the protected routes. Not a page. |
+| `course.sql` | One catalog row with `level`, `tags`, `status='draft'` and `visible=false` |
 | `STEPS.md` | The manual steps, in order, in Spanish |
 
 These pages have no study plan, and do not show the student's name or the exam date.
+
+### What the pages use from the checkout
+
+The generated code relies on this contract. `npx tsc --noEmit` in the checkout fails when a piece is missing; then tell the user, and do not change the app's components without them.
+
+| From | Used |
+| --- | --- |
+| `@/components/course/quiz` | `Quiz` with `moduleNum`, `courseId`, `color`, `nextHref`, `nextLabel`, `heading`, and questions `{text, code?, options}` |
+| `@/components/course/exercise` | `Exercise` with `id`, `num`, `title`, `prompt`, `steps`, `answer`, `color` |
+| `@/components/course/ai-feedback` | `AiFeedback` with `course`, `module`, `exerciseId`, `mode="java"`, `title`, `placeholder`, `context`, `rubric`, `locale` |
+| `@/components/course/diagrams` | `Diagram`, `Uml`, `Tree`, `Cells`, `Grid`, `Refs`, `Steps`, `Branch`, `Note` |
+| `@/components/course/module-layout`, `pre-question`, `callout`, `pm-blocks` | `ModuleLayout`, `PreQuestion`, `Callout`, `CodeBlock` |
+| `@/lib/progress-keys` | `isUnitKey`, so the index counts modules only |
+| `@/content/courses` | `CourseContent` with `basePath`, `moduleLabels`, `completeOnQuiz` and `privateCard` (`title`, `subtitle`, `color`, `level`, `tags`) |
 
 ## 3. Follow `STEPS.md`
 
 Read the generated file in full and follow it. It does not describe how the user's checkout behaves: it says what to check there.
 
 Before editing, check the checkout's own instructions and its working tree, and work on a branch. Do the local steps (route check, copy, registry, label, protected route, type check, lint and build) and report their results. Do not leave `courses-entry.ts` in the repository. Commit only with the user's approval.
+
+Never generate over a course folder that is already in the checkout: copying would replace any change made by hand there. Generate into a new folder and compare.
+
+Before the deploy, `STEPS.md` asks for a walk through the course as a student: pass a module's quiz and see the index change, then open the mock exam and check that it says what to do, also at 360 px.
 
 ## 4. Check the checkout
 

@@ -20,7 +20,10 @@ from unittest import mock
 import build_html as build_html_module
 from build_guiasapp import build_guiasapp
 from build_html import TEMPLATE, build_html, study_plan
-from check_java import JavacUnavailable, check_java, file_name, require_javac
+from check_java import (
+    JavaUnavailable, JavacUnavailable, check_java, compile_blocks, file_name, missing_line,
+    require_java, require_javac, run_check,
+)
 from extract import extract
 from validate import validate
 
@@ -334,6 +337,101 @@ def fixture():
     }
 
 
+DOUBLER = """import java.io.*;
+
+class Doubler {
+    private int n;
+    public void set(int n) { this.n = n; }
+    public int twice() { return n * 2; }
+}
+
+public class DoubleIt {
+    public static void main(String[] args) throws IOException {
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+        System.out.print("Number: ");
+        Doubler d = new Doubler();
+        d.set(Integer.parseInt(in.readLine().trim()));
+        System.out.println("Double: " + d.twice());
+    }
+}
+"""
+
+SUM_TWO = """import java.io.*;
+
+public class SumTwo {
+    public static void main(String[] args) throws IOException {
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+        int a = Integer.parseInt(in.readLine().trim());
+        int b = Integer.parseInt(in.readLine().trim());
+        System.out.println("Sum: " + (a + b));
+    }
+}
+"""
+
+DIAGRAM = {
+    "t": "diagram",
+    "title": "Objects in memory",
+    "parts": [
+        {"t": "classes", "items": [{"name": "Box", "tag": "class", "attrs": ["- size: int"], "methods": ["+ grow()"]}]},
+        {"t": "tree", "parent": {"name": "Shape"}, "kids": [{"name": "Circle"}, {"name": "Square"}], "label": "extends"},
+        {"t": "cells", "name": "v", "values": ["10.0", 3], "mark": [1], "index": True},
+        {"t": "grid", "rows": [["1", "2"], ["3", "4"]], "mark": [[0, 1]], "head": ["a", "b"], "side": ["x", "y"]},
+        {"t": "refs", "items": [{"from": "b1", "to": "Box\nsize = 2"}, {"from": "b2"}]},
+        {"t": "steps", "items": ["read", "compute"]},
+        {"t": "branch", "test": "n > 0", "paths": [
+            {"label": "yes", "steps": ["print"]}, {"label": "no", "steps": ["stop"]},
+        ]},
+        {"t": "note", "text": "area() = 10.0"},
+    ],
+}
+
+
+def full_fixture():
+    """fixture() plus every optional field added later: catalog data, a
+    diagram, a writing exercise with a rubric, sample I/O and a run, and a
+    writing problem in the mock exam."""
+    guide = fixture()
+    guide["meta"].update(level="intro", tags=["programming", "java"])
+    first = guide["modules"][0]
+    first["lessons"][0]["blocks"].append(json.loads(json.dumps(DIAGRAM)))
+    first["exercises"].append({
+        "id": "m1-e2",
+        "num": 2,
+        "title": "Write: double a number",
+        "prompt": "Read an integer and print its double.",
+        "rubric": ["Uses the Doubler class (5 points)", "Prints the result (5 points)"],
+        "sampleInput": "21\n",
+        "sampleOutput": "Double: 42",
+        "steps": ["Read the line.", "Call twice()."],
+        "answer": "One possible solution.",
+        "answerCode": DOUBLER,
+        "answerCompile": True,
+        "run": True,
+    })
+    guide["exam"]["problems"] = [{
+        "id": "sim-p1",
+        "num": 1,
+        "title": "Write: add two numbers",
+        "prompt": "Read two integers and print their sum.",
+        "rubric": ["Reads both numbers (5 points)", "Prints the sum (5 points)"],
+        "sampleInput": "2\n3\n",
+        "sampleOutput": "Sum: 5",
+        "steps": ["Read two lines.", "Add them."],
+        "answer": "One possible solution.",
+        "answerCode": SUM_TWO,
+        "answerCompile": True,
+        "run": True,
+    }]
+    return guide
+
+
+def b_fixture():
+    """fixture() with the catalog data that output B requires."""
+    guide = fixture()
+    guide["meta"].update(level="intro", tags=["programming"])
+    return guide
+
+
 class ValidateTest(unittest.TestCase):
     def assert_error_at(self, guide, location):
         errors = validate(guide)
@@ -344,6 +442,9 @@ class ValidateTest(unittest.TestCase):
 
     def test_valid_fixture_has_no_errors(self):
         self.assertEqual(validate(fixture()), [])
+
+    def test_full_fixture_with_every_new_field_is_valid(self):
+        self.assertEqual(validate(full_fixture()), [])
 
     def test_null_student_and_exam_date_are_valid(self):
         guide = fixture()
@@ -474,6 +575,121 @@ class ValidateTest(unittest.TestCase):
         self.assert_error_at(guide, "modules[0].sources[0].pages")
 
 
+class NewFieldsValidateTest(unittest.TestCase):
+    """Fields added after the first release: all optional, so old guides stay valid."""
+
+    def errors_at(self, guide, location):
+        return [error for error in validate(guide) if error.startswith(f"{location}:")]
+
+    def assert_error_at(self, guide, location, words=""):
+        found = self.errors_at(guide, location)
+        self.assertTrue(found, f"no error at {location}: {validate(guide)}")
+        self.assertIn(words, " ".join(found))
+
+    def diagram_part(self, guide, index):
+        return guide["modules"][0]["lessons"][0]["blocks"][-1]["parts"][index]
+
+    def where(self, index):
+        return f"modules[0].lessons[0].blocks[8].parts[{index}]"
+
+    def test_level_and_tags(self):
+        for level in ("Intro", "", 3):
+            guide = full_fixture()
+            guide["meta"]["level"] = level
+            with self.subTest(level=level):
+                self.assert_error_at(guide, "meta.level")
+        for tags in ([], ["Two words"], "java", ["java", "java"]):
+            guide = full_fixture()
+            guide["meta"]["tags"] = tags
+            with self.subTest(tags=tags):
+                self.assertTrue([e for e in validate(guide) if e.startswith("meta.tags")], validate(guide))
+
+    def test_unknown_diagram_part_rejected(self):
+        guide = full_fixture()
+        self.diagram_part(guide, 0)["t"] = "pie"
+
+        self.assert_error_at(guide, self.where(0) + ".t", "classes")
+
+    def test_cell_and_grid_values_are_text_or_integers(self):
+        # JSON 10.0 is the number 10 for JavaScript: a decimal must be written as text.
+        for bad in (10.0, True, None, [1]):
+            guide = full_fixture()
+            self.diagram_part(guide, 2)["values"] = ["a", bad]
+            with self.subTest(value=bad):
+                self.assert_error_at(guide, self.where(2) + ".values[1]", "text")
+            guide = full_fixture()
+            self.diagram_part(guide, 3)["rows"][1][0] = bad
+            with self.subTest(cell=bad):
+                self.assert_error_at(guide, self.where(3) + ".rows[1][0]", "text")
+
+    def test_method_rows_hold_no_formulas_or_results(self):
+        guide = full_fixture()
+        self.diagram_part(guide, 0)["items"][0]["methods"] = ["area() = 12.5"]
+
+        self.assert_error_at(guide, self.where(0) + ".items[0].methods[0]", "note")
+
+    def test_values_used_as_keys_are_unique(self):
+        cases = [
+            (0, lambda p: p["items"][0].update(attrs=["- a", "- a"]), ".items[0].attrs"),
+            (4, lambda p: p["items"][1].update({"from": "b1"}), ".items"),
+            (6, lambda p: p["paths"][1].update(label="yes"), ".paths"),
+        ]
+        for index, change, suffix in cases:
+            guide = full_fixture()
+            change(self.diagram_part(guide, index))
+            with self.subTest(part=index):
+                self.assert_error_at(guide, self.where(index) + suffix, "already")
+
+    def test_grid_shape_and_marks(self):
+        changes = [
+            (lambda p: p["rows"].append(["5"]), ".rows", "same length"),
+            (lambda p: p.update(mark=[[2, 0]]), ".mark[0]", "outside"),
+            (lambda p: p.update(mark=[[0]]), ".mark[0]", "[row, column]"),
+            (lambda p: p.update(head=["a"]), ".head", "2"),
+            (lambda p: p.update(side=["x", "y", "z"]), ".side", "2"),
+        ]
+        for change, suffix, words in changes:
+            guide = full_fixture()
+            change(self.diagram_part(guide, 3))
+            with self.subTest(suffix=suffix, words=words):
+                self.assert_error_at(guide, self.where(3) + suffix, words)
+
+    def test_cells_mark_inside_the_row(self):
+        guide = full_fixture()
+        self.diagram_part(guide, 2)["mark"] = [2]
+
+        self.assert_error_at(guide, self.where(2) + ".mark[0]", "outside")
+
+    def test_null_is_still_rejected_in_a_reference(self):
+        guide = full_fixture()
+        self.diagram_part(guide, 4)["items"][1]["to"] = None
+
+        self.assert_error_at(guide, self.where(4) + ".items[1].to")
+
+    def test_run_needs_compiled_answer_and_sample_output(self):
+        for key in ("answerCompile", "sampleOutput"):
+            guide = full_fixture()
+            del guide["modules"][0]["exercises"][1][key]
+            with self.subTest(missing=key):
+                self.assert_error_at(guide, f"modules[0].exercises[1].{key}", "run")
+
+    def test_exam_problems_need_rubric_and_sample_output(self):
+        for key in ("rubric", "sampleOutput"):
+            guide = full_fixture()
+            del guide["exam"]["problems"][0][key]
+            with self.subTest(missing=key):
+                self.assert_error_at(guide, f"exam.problems[0].{key}", "missing")
+        guide = full_fixture()
+        guide["exam"]["problems"] = []
+        self.assert_error_at(guide, "exam.problems", "at least 1")
+
+    def test_exercise_ids_are_unique_across_modules_and_exam_problems(self):
+        guide = full_fixture()
+        guide["exam"]["problems"][0]["id"] = "m1-e1"
+
+        self.assert_error_at(guide, "exam.problems[0].id", "already")
+
+
 def javac_works():
     # Being on PATH is not enough: a stub or a version-manager shim may not run.
     try:
@@ -526,6 +742,126 @@ class CheckJavaTest(unittest.TestCase):
 class FileNameTest(unittest.TestCase):
     def test_unterminated_text_block_with_backslashes_does_not_hang(self):
         self.assertEqual(file_name('"""' + "\\" * 40), "Snippet.java")
+
+
+def java_works():
+    try:
+        require_java()
+    except JavaUnavailable:
+        return False
+    return True
+
+
+HAS_JAVA = HAS_JAVAC and java_works()
+
+
+class RunTargetsTest(unittest.TestCase):
+    def test_exam_problem_answers_are_compiled_too(self):
+        places = [where for where, _ in compile_blocks(full_fixture())]
+
+        self.assertIn("exam.problems[0].answerCode (exercise sim-p1)", places)
+
+    def test_lines_of_sample_output_must_appear_in_order(self):
+        self.assertIsNone(missing_line("Double: 42", "Number: Double: 42\n"))
+        self.assertIsNone(missing_line("a  \r\nb\r\n\r\n", "x a\r\ny b  \r\n"))
+        self.assertEqual(missing_line("b\na", "a\nb"), "a")
+        self.assertEqual(missing_line("Sum: 5", "Sum: 6"), "Sum: 5")
+
+    def test_an_expected_line_must_end_where_a_printed_line_ends(self):
+        # Prompts before it are fine; more text after it on the same line is not.
+        self.assertEqual(missing_line("Sum: 5", "Sum: 50\n"), "Sum: 5")
+        self.assertIsNone(missing_line("Sum: 5", "Sum: 50\nTotal? Sum: 5  \n"))
+        self.assertEqual(missing_line("a\nb", "a\nbc"), "b")
+
+    def test_missing_java_runtime_is_reported_as_unavailable(self):
+        real = shutil.which
+        with mock.patch("check_java.shutil.which", side_effect=lambda name: None if name == "java" else real(name)):
+            with self.assertRaises(JavaUnavailable):
+                run_check(full_fixture())
+
+
+@unittest.skipUnless(HAS_JAVA, "java or javac not installed")
+class RunCheckTest(unittest.TestCase):
+    def with_answer(self, code, output, sample_input=None):
+        guide = full_fixture()
+        exercise = guide["modules"][0]["exercises"][1]
+        exercise.update(answerCode=code, sampleOutput=output)
+        exercise.pop("sampleInput")
+        if sample_input is not None:
+            exercise["sampleInput"] = sample_input
+        return guide
+
+    def program(self, body):
+        return "public class P {\n    public static void main(String[] args) throws Exception {\n" + body + "\n    }\n}\n"
+
+    def test_programs_print_their_sample_output(self):
+        self.assertEqual(run_check(full_fixture()), [])
+
+    def test_wrong_output_is_reported(self):
+        guide = full_fixture()
+        guide["exam"]["problems"][0]["sampleOutput"] = "Sum: 6"
+
+        errors = run_check(guide)
+
+        self.assertEqual(len(errors), 1, errors)
+        self.assertTrue(errors[0].startswith("exam.problems[0].answerCode (exercise sim-p1)"), errors[0])
+        self.assertIn("Sum: 6", errors[0])
+        self.assertIn("Sum: 5", errors[0])
+
+    def test_a_program_that_never_ends_is_stopped(self):
+        guide = self.with_answer(self.program("while (true) { }"), "x")
+
+        errors = run_check(guide, timeout=2)
+
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("2 s", errors[0])
+        self.assertIn("sampleInput", errors[0])
+
+    def test_a_crash_is_reported_with_its_exit_code(self):
+        guide = self.with_answer(self.program('throw new IllegalStateException("boom");'), "x")
+
+        errors = run_check(guide)
+
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("exit", errors[0])
+        self.assertIn("boom", errors[0])
+
+    def sleepers(self, marker):
+        found = subprocess.run(["pgrep", "-f", f"sleep {marker}"], capture_output=True, text=True)
+        return found.stdout.split()
+
+    @unittest.skipUnless(shutil.which("pgrep") and shutil.which("sleep"), "needs pgrep and sleep")
+    def test_processes_the_program_starts_are_stopped(self):
+        start = 'new ProcessBuilder("sleep", "{}").start(); System.out.println("started");'
+        cases = [("4321", start.format("4321"), 10), ("4322", start.format("4322") + " while (true) { }", 2)]
+        for marker, body, timeout in cases:
+            with self.subTest(marker=marker):
+                run_check(self.with_answer(self.program(body), "started"), timeout=timeout)
+                self.assertEqual(self.sleepers(marker), [], "a child of the program survived")
+
+    def test_output_over_the_cap_is_reported(self):
+        body = 'for (int i = 0; i < 200000; i++) System.out.println("0123456789");'
+
+        errors = run_check(self.with_answer(self.program(body), "0123456789"))
+
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("stdout.txt", errors[0])
+        self.assertIn("cap", errors[0])
+
+    def test_program_needs_a_public_class(self):
+        code = "class Hidden {\n    public static void main(String[] args) { System.out.println(1); }\n}\n"
+
+        errors = run_check(self.with_answer(code, "1"))
+
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("public class", errors[0])
+
+    def test_secrets_in_the_environment_are_not_passed(self):
+        body = 'System.out.println("secret: " + System.getenv("STUDY_GUIDE_TEST_SECRET"));'
+        guide = self.with_answer(self.program(body), "secret: null")
+
+        with mock.patch.dict(os.environ, {"STUDY_GUIDE_TEST_SECRET": "s3cret"}):
+            self.assertEqual(run_check(guide), [])
 
 
 class AddedAndAnswerCompileTest(unittest.TestCase):
@@ -602,11 +938,11 @@ class GuideCliTest(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.dir = Path(temp.name)
 
-    def run_cli(self, script, content, env=None):
+    def run_cli(self, script, content, env=None, extra=()):
         path = self.dir / "guide.json"
         path.write_text(content, encoding="utf-8")
         return subprocess.run(
-            [sys.executable, "-I", "-B", str(SCRIPTS / script), str(path)],
+            [sys.executable, "-I", "-B", str(SCRIPTS / script), str(path), *extra],
             capture_output=True,
             text=True,
             env=env,
@@ -651,6 +987,25 @@ class GuideCliTest(unittest.TestCase):
         guide = fixture()
         guide["modules"][0]["lessons"][0]["blocks"][2]["code"] = "public class A { pivate int x; }"
         self.assert_fails(self.run_cli("check_java.py", json.dumps(guide)), "blocks[2]")
+
+    @unittest.skipUnless(HAS_JAVA, "java or javac not installed")
+    def test_check_java_cli_runs_programs_only_with_run_flag(self):
+        guide = full_fixture()
+        guide["exam"]["problems"][0]["sampleOutput"] = "Sum: 6"
+        content = json.dumps(guide)
+
+        done = self.run_cli("check_java.py", content)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("2 programs marked run were not run", done.stdout)
+        self.assertIn("--run", done.stdout)
+
+        done = self.run_cli("check_java.py", content, extra=["--run"])
+        self.assert_fails(done, "exam.problems[0]")
+        self.assertIn("1 of 2 programs", done.stderr)
+
+        done = self.run_cli("check_java.py", json.dumps(full_fixture()), extra=["--run"])
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("2 programs ran", done.stdout)
 
     def test_check_java_cli_says_skipped_without_javac(self):
         env = {**os.environ, "PATH": str(self.dir)}
@@ -777,6 +1132,18 @@ class BuildHtmlTest(unittest.TestCase):
         code = data["guide"]["modules"][0]["lessons"][0]["blocks"][3]["code"]
         self.assertEqual(code, "int x = 5; // </script><b>")
 
+    def test_html_carries_and_renders_every_new_field(self):
+        guide = full_fixture()
+
+        page = build_html(guide, TODAY)
+
+        self.assertEqual(embedded(page)["guide"], guide)
+        # The page renders what it receives; these are the renderers it needs.
+        template = TEMPLATE.read_text(encoding="utf-8")
+        for needed in ('"diagram"', "classes", "tree", "cells", "grid", "refs", "steps", "branch",
+                       "note", "rubric", "sampleInput", "sampleOutput", "problems"):
+            self.assertIn(needed, template)
+
     def test_html_embeds_plan_with_links(self):
         data = embedded(build_html(fixture(), TODAY))
 
@@ -885,8 +1252,8 @@ JS_STRING = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 
 
 def hostile_guide():
-    """The fixture with untrusted-looking text in every field that reaches TSX."""
-    guide = fixture()
+    """The full fixture with untrusted-looking text in every field that reaches TSX."""
+    guide = full_fixture()
     rich = f"{HOSTILE} `{HOSTILE_CODE}`"
     guide["meta"].update(title=rich, subject=rich)
     for module in guide["modules"]:
@@ -903,12 +1270,30 @@ def hostile_guide():
     blocks[1]["items"] = [rich]
     blocks[2]["code"] = HOSTILE
     blocks[4].update(label=rich, text=rich)
+    blocks[-1] = hostile_diagram()
     exercise = first["exercises"][0]
     exercise.update(title=rich, prompt=rich, steps=[rich], answer=rich)
     exercise.update(code=HOSTILE, answerCode=HOSTILE)
     exam = guide["exam"]["questions"][0]
     exam.update(text=rich, code=HOSTILE)
+    for writing in (first["exercises"][1], guide["exam"]["problems"][0]):
+        writing.update(title=rich, prompt=rich, steps=[rich], answer=rich, rubric=[rich])
+        writing.update(sampleInput=HOSTILE, sampleOutput=HOSTILE, answerCode=HOSTILE)
     return guide
+
+
+def hostile_diagram():
+    uml = {"name": HOSTILE, "tag": HOSTILE, "attrs": [HOSTILE], "methods": [HOSTILE]}
+    return {"t": "diagram", "title": HOSTILE, "parts": [
+        {"t": "classes", "items": [uml]},
+        {"t": "tree", "parent": uml, "kids": [uml], "label": HOSTILE},
+        {"t": "cells", "name": HOSTILE, "values": [HOSTILE]},
+        {"t": "grid", "rows": [[HOSTILE]], "head": [HOSTILE], "side": [HOSTILE]},
+        {"t": "refs", "items": [{"from": HOSTILE, "to": HOSTILE}, {"from": HOSTILE + "2"}]},
+        {"t": "steps", "items": [HOSTILE]},
+        {"t": "branch", "test": HOSTILE, "paths": [{"label": HOSTILE, "steps": [HOSTILE]}]},
+        {"t": "note", "text": HOSTILE},
+    ]}
 
 
 def outside_literals(source):
@@ -957,7 +1342,7 @@ class BuildGuiasAppTest(BuildGuiasAppTestCase):
         self.assertIn(f"{HOSTILE} {HOSTILE_CODE}", decoded, "string-only props drop backticks")
 
     def test_sql_is_draft_and_hidden_and_escapes_quotes(self):
-        guide = fixture()
+        guide = b_fixture()
         guide["meta"]["title"] = "O'Brien's guide'); DROP TABLE courses; --"
         guide["meta"]["subject"] = "back\\slash ' \n new line"
 
@@ -977,7 +1362,7 @@ class BuildGuiasAppTest(BuildGuiasAppTestCase):
         self.assertIn("'interactive'", sql)
 
     def test_sql_refuses_nul_characters(self):
-        guide = fixture()
+        guide = b_fixture()
         guide["meta"]["subject"] = "a\x00b"
 
         with self.assertRaisesRegex(ValueError, "meta.subject"):
@@ -985,7 +1370,7 @@ class BuildGuiasAppTest(BuildGuiasAppTestCase):
         self.assertEqual(list(self.out.iterdir()), [])
 
     def test_module_count_matches(self):
-        guide = fixture()
+        guide = b_fixture()
         third = json.loads(json.dumps(guide["modules"][1]))
         third["num"] = 3
         guide["modules"].append(third)
@@ -1005,7 +1390,7 @@ class BuildGuiasAppTest(BuildGuiasAppTestCase):
         self.assertIn("num: 3,", files["demo-guia/page.tsx"])
 
     def test_lessons_are_top_level_h2_and_unused_components_not_imported(self):
-        files = self.build(fixture())
+        files = self.build(b_fixture())
 
         first = files["demo-guia/modulo-1/page.tsx"]
         second = files["demo-guia/modulo-2/page.tsx"]
@@ -1020,17 +1405,20 @@ class BuildGuiasAppTest(BuildGuiasAppTestCase):
         self.assertIn('<code>{"int"}</code>', first)
 
     def test_exam_uses_quiz_outside_modules(self):
-        files = self.build(fixture())
+        files = self.build(b_fixture())
 
         exam = files["demo-guia/simulacro/page.tsx"]
         self.assertNotIn("ModuleLayout", exam)
         self.assertIn("moduleNum={0}", exam)
         self.assertIn("courseId={COURSE_ID}", exam)
-        self.assertIn('<CodeBlock label={"Pregunta 1 · código"}>{"print(1);"}</CodeBlock>', exam)
+        # The code of a question goes inside it, not in a block above the quiz.
+        self.assertIn('{ text: "What does this print?", code: "print(1);", options: [', exam)
+        self.assertNotIn("<CodeBlock", exam)
+        self.assertNotIn("Pregunta 1 · código", exam)
         self.assertIn('"/simulacro"', files["demo-guia/modulo-2/page.tsx"])
 
     def test_added_items_are_marked(self):
-        guide = fixture()
+        guide = b_fixture()
         module = guide["modules"][0]
         module["preQuestion"]["added"] = True
         module["exercises"][0]["added"] = True
@@ -1046,7 +1434,7 @@ class BuildGuiasAppTest(BuildGuiasAppTestCase):
         self.assertNotIn("Añadido", files["demo-guia/modulo-2/page.tsx"])
 
     def test_registry_entry_has_labels_in_both_locales(self):
-        entry = self.build(fixture())["courses-entry.ts"]
+        entry = self.build(b_fixture())["courses-entry.ts"]
 
         self.assertIn('"demo-guia": {', entry)
         self.assertIn('es: { label: "Guía" }', entry)
@@ -1054,7 +1442,7 @@ class BuildGuiasAppTest(BuildGuiasAppTestCase):
         self.assertIn('PROTECTED_PREFIX = "/demo-guia"', entry)
 
     def test_steps_cover_manual_work_and_warnings(self):
-        steps = self.build(fixture())["STEPS.md"]
+        steps = self.build(b_fixture())["STEPS.md"]
 
         for needed in ("src/content/courses.ts", "src/content/course-i18n.ts", "PROTECTED",
                        "middleware.ts", "course.sql", "status='draft'", "visible=false",
@@ -1077,17 +1465,165 @@ class BuildGuiasAppTest(BuildGuiasAppTestCase):
         self.assertIn("decisión explícita del dueño antes de publicar", flat)
         self.assertIn("no cambies el id del curso ni renumeres módulos", flat)
 
+    def test_steps_name_the_checkout_contract_and_a_student_walkthrough(self):
+        flat = " ".join(self.build(b_fixture())["STEPS.md"].split())
+
+        for needed in ("completeOnQuiz", "privateCard", "`level`", "`tags`", "isUnitKey",
+                       "src/components/course/diagrams.tsx", "`code`", "`heading`", "`mode`"):
+            self.assertIn(needed, flat)
+        walk = flat.index("Recorre el curso como estudiante")
+        self.assertLess(walk, flat.index("Confirma con el dueño antes de desplegar"))
+        for needed in ("Aprueba el quiz de un módulo", "índice", "Abre el simulacro", "360 px"):
+            self.assertIn(needed, flat[walk:])
+        self.assertNotIn("certificado", flat.replace("certificados o cobros", ""))
+
     def test_sql_asks_to_check_for_production_first(self):
-        sql = self.build(fixture())["course.sql"]
+        sql = self.build(b_fixture())["course.sql"]
 
         self.assertIn("Check whether this database is production", sql)
         self.assertIn("confirm with the owner before running", sql)
 
 
+class BuildGuiasAppFeaturesTest(BuildGuiasAppTestCase):
+    """What the hand-fixed reference course needed from the generator."""
+
+    def setUp(self):
+        super().setUp()
+        full = self.dir / "full"
+        full.mkdir()
+        paths = build_guiasapp(full_fixture(), full)
+        self.files = {path.relative_to(full).as_posix(): path.read_text(encoding="utf-8") for path in paths}
+        self.module = self.files["demo-guia/modulo-1/page.tsx"]
+        self.exam = self.files["demo-guia/simulacro/page.tsx"]
+        self.index = self.files["demo-guia/page.tsx"]
+
+    def test_module_quiz_code_goes_inside_its_question(self):
+        guide = b_fixture()
+        guide["modules"][1]["quiz"][0]["code"] = "int y = 2;"
+
+        page = self.build(guide)["demo-guia/modulo-2/page.tsx"]
+
+        self.assertIn('{ text: "Which type holds 5?", code: "int y = 2;", options: [', page)
+        self.assertNotIn("<CodeBlock", page)
+
+    def test_exam_has_its_own_heading_and_says_what_to_do(self):
+        self.assertIn('heading={"1 pregunta"}', self.exam)
+        self.assertNotIn("Módulo 0", self.exam)
+        self.assertIn("No cuenta para el progreso del curso", self.exam)
+        self.assertIn('"Parte 1: 1 pregunta."', self.exam)
+        self.assertIn('"Parte 2: 1 programa."', self.exam)
+        self.assertIn('href="#parte-2"', self.exam)
+        self.assertIn('<section id="parte-2"', self.exam)
+        self.assertLess(self.exam.index("<Quiz"), self.exam.index('<section id="parte-2"'))
+
+    def test_exam_without_problems_has_no_second_part(self):
+        exam = self.build(b_fixture())["demo-guia/simulacro/page.tsx"]
+
+        self.assertIn('heading={"1 pregunta"}', exam)
+        self.assertNotIn("parte-2", exam)
+        self.assertNotIn("AiFeedback", exam)
+
+    def test_writing_problem_has_sample_rubric_solution_and_java_review(self):
+        exam = self.exam
+        self.assertIn('import { AiFeedback } from "@/components/course/ai-feedback";', exam)
+        self.assertIn('import { Exercise } from "@/components/course/exercise";', exam)
+        self.assertIn('<CodeBlock label={"Problema 1 · ejemplo de entrada"}>{"2\\n3\\n"}</CodeBlock>', exam)
+        self.assertIn('<CodeBlock label={"Problema 1 · ejemplo de salida"}>{"Sum: 5"}</CodeBlock>', exam)
+        self.assertIn('<li>{"Reads both numbers (5 points)"}</li>', exam)
+        review = exam[exam.index("<AiFeedback"):]
+        review = review[:review.index("/>")]
+        for needed in ("course={COURSE_ID}", "module={0}", 'exerciseId={"sim-p1"}', 'mode="java"',
+                       'rubric={["Reads both numbers (5 points)", "Prints the sum (5 points)"]}',
+                       "locale={locale}", 'title={"Revisión de tu código con IA"}'):
+            self.assertIn(needed, review)
+        self.assertIn("Read two integers and print their sum.", review)
+        self.assertLess(exam.index('id={"sim-p1"}'), exam.index("<AiFeedback"))
+
+    def test_review_without_compiled_java_answer_has_no_java_mode(self):
+        guide = full_fixture()
+        problem = guide["exam"]["problems"][0]
+        for key in ("answerCompile", "run"):
+            del problem[key]
+
+        exam = self.build(guide)["demo-guia/simulacro/page.tsx"]
+
+        self.assertIn("<AiFeedback", exam)
+        self.assertNotIn("mode=", exam)
+        self.assertIn('"Parte 2: 1 problema."', exam)
+
+    def test_module_exercise_with_rubric_gets_a_review_for_its_module(self):
+        review = self.module[self.module.index("<AiFeedback"):]
+        self.assertIn("module={1}", review)
+        self.assertIn('exerciseId={"m1-e2"}', review)
+        self.assertIn('<CodeBlock label={"Ejercicio 2 · ejemplo de salida"}>{"Double: 42"}</CodeBlock>', self.module)
+        self.assertEqual(self.module.count("<AiFeedback"), 1)
+
+    def test_index_has_cta_progress_full_titles_and_unit_keys(self):
+        index = self.index
+        self.assertIn('import { isUnitKey } from "@/lib/progress-keys";', index)
+        self.assertIn(".filter((p) => isUnitKey(p.item_key))", index)
+        self.assertIn('title: "Module 1 in Java"', index)
+        self.assertIn('title: "Module 2"', index)
+        self.assertIn('"Continuar: módulo " + pending.num', index)
+        self.assertIn('"Empezar: módulo 1"', index)
+        self.assertIn('className="progress-track"', index)
+        self.assertIn('"Cómo estudiar cada módulo"', index)
+        self.assertIn('" · ✓ completado"', index)
+        self.assertIn("1 problema", index)
+
+    def test_registry_entry_completes_on_quiz_and_has_a_private_card(self):
+        entry = self.files["courses-entry.ts"]
+
+        self.assertIn("completeOnQuiz: true,", entry)
+        self.assertIn(
+            'privateCard: { title: "Guía", subtitle: "Materia Demo", color: "#1A2b3C", '
+            'level: "intro", tags: ["programming", "java"] },',
+            entry,
+        )
+
+    def test_sql_has_level_and_tags(self):
+        sql = self.files["course.sql"]
+
+        self.assertIn("(id, type, title, subtitle, color, level, tags, status, visible, total_units, content_ref)", sql)
+        self.assertIn("'#1A2b3C', 'intro', ARRAY['programming', 'java'], 'draft', false, 2,", sql)
+
+    def test_refuses_a_guide_without_level_or_tags(self):
+        for key in ("level", "tags"):
+            guide = full_fixture()
+            del guide["meta"][key]
+            with self.subTest(missing=key), self.assertRaisesRegex(ValueError, f"meta.{key}"):
+                build_guiasapp(guide, self.out)
+        self.assertEqual(list(self.out.iterdir()), [])
+
+    def test_diagram_uses_the_component_props(self):
+        imports = 'import { Branch, Cells, Diagram, Grid, Note, Refs, Steps, Tree, Uml } from "@/components/course/diagrams";'
+        self.assertIn(imports, self.module)
+        self.assertNotIn("diagrams", self.files["demo-guia/modulo-2/page.tsx"])
+        for needed in (
+            '<Diagram title={"Objects in memory"}>',
+            '<Uml name={"Box"} tag={"class"} attrs={["- size: int"]} methods={["+ grow()"]} />',
+            '<Tree parent={{ name: "Shape" }} label={"extends"} kids={<><Uml name={"Circle"} /><Uml name={"Square"} /></>} />',
+            '<Cells name={"v"} values={["10.0", 3]} mark={[1]} />',
+            '<Grid rows={[["1", "2"], ["3", "4"]]} mark={["0,1"]} head={["a", "b"]} side={["x", "y"]} />',
+            '<Refs items={[{ from: "b1", to: "Box\\nsize = 2" }, { from: "b2", to: null }]} />',
+            '<Steps items={["read", "compute"]} />',
+            '<Branch test={"n \\u003e 0"} paths={[{ label: "yes", steps: ["print"] }, { label: "no", steps: ["stop"] }]} />',
+            '<Note>{"area() = 10.0"}</Note>',
+            "</Diagram>",
+        ):
+            self.assertIn(needed, self.module)
+
+    def test_long_words_wrap_on_narrow_screens(self):
+        self.assertIn('lineHeight: 1.7, overflowWrap: "anywhere" }}>{"Material del curso: ', self.module)
+        self.assertIn('<div style={{ overflowWrap: "anywhere" }}>\n    <Quiz', self.module)
+        self.assertIn('margin: "0 0 16px", overflowWrap: "anywhere" }}>', self.module)
+        self.assertIn('<div style={{ overflowWrap: "anywhere" }}>\n      <Quiz', self.exam)
+
+
 class BuildGuiasAppRefusalTest(BuildGuiasAppTestCase):
     def test_refuses_module_numbers_that_are_not_1_to_n(self):
         for nums in ((1, 3), (2, 1)):
-            guide = fixture()
+            guide = b_fixture()
             for module, num in zip(guide["modules"], nums):
                 module["num"] = num
             with self.subTest(nums=nums), self.assertRaisesRegex(ValueError, "1..2"):
@@ -1097,7 +1633,7 @@ class BuildGuiasAppRefusalTest(BuildGuiasAppTestCase):
         (self.out / "demo-guia" / "modulo-7").mkdir(parents=True)
 
         with self.assertRaisesRegex(ValueError, "demo-guia"):
-            build_guiasapp(fixture(), self.out)
+            build_guiasapp(b_fixture(), self.out)
         self.assertFalse((self.out / "course.sql").exists())
 
     def test_refuses_target_outside_out(self):
@@ -1105,11 +1641,11 @@ class BuildGuiasAppRefusalTest(BuildGuiasAppTestCase):
         (self.out / "courses-entry.ts").symlink_to(elsewhere)
 
         with self.assertRaisesRegex(ValueError, "courses-entry.ts"):
-            build_guiasapp(fixture(), self.out)
+            build_guiasapp(b_fixture(), self.out)
         self.assertFalse(elsewhere.exists())
 
     def test_rejects_invalid_guide(self):
-        guide = fixture()
+        guide = b_fixture()
         guide["modules"] = []
 
         with self.assertRaisesRegex(ValueError, "modules"):
@@ -1131,7 +1667,7 @@ class BuildGuiasAppRouteTest(BuildGuiasAppTestCase):
         )
 
     def with_id(self, course_id):
-        guide = fixture()
+        guide = b_fixture()
         guide["meta"]["id"] = course_id
         return guide
 
@@ -1152,15 +1688,15 @@ class BuildGuiasAppRouteTest(BuildGuiasAppTestCase):
         empty.mkdir()
 
         with self.assertRaisesRegex(ValueError, "src/app"):
-            build_guiasapp(fixture(), self.out, app=empty)
+            build_guiasapp(b_fixture(), self.out, app=empty)
         self.assertEqual(list(self.out.iterdir()), [])
 
     def test_steps_say_whether_the_route_was_checked(self):
-        checked = " ".join(self.build(fixture(), app=self.app)["STEPS.md"].split())
+        checked = " ".join(self.build(b_fixture(), app=self.app)["STEPS.md"].split())
         self.assertIn(f"Se comprobó contra las carpetas de rutas de `{self.app}`", checked)
 
         (self.out / "demo-guia").rename(self.dir / "first")
-        unchecked = " ".join(self.build(fixture())["STEPS.md"].split())
+        unchecked = " ".join(self.build(b_fixture())["STEPS.md"].split())
         self.assertIn("Se generó sin `--app`: comprueba la ruta a mano", unchecked)
         for steps in (checked, unchecked):
             self.assertIn("Ninguna carpeta de rutas puede llamarse `demo-guia` ni empezar por `demo-guia`", steps)
@@ -1187,7 +1723,7 @@ class BuildGuiasAppCliTest(BuildGuiasAppTestCase):
 
     def test_cli_writes_files(self):
         guide = self.dir / "guide.json"
-        guide.write_text(json.dumps(fixture()), encoding="utf-8")
+        guide.write_text(json.dumps(b_fixture()), encoding="utf-8")
 
         done = self.run_cli(guide, self.out)
 
@@ -1198,7 +1734,7 @@ class BuildGuiasAppCliTest(BuildGuiasAppTestCase):
 
     def test_cli_checks_routes_with_app(self):
         guide = self.dir / "guide.json"
-        guide.write_text(json.dumps(fixture()), encoding="utf-8")
+        guide.write_text(json.dumps(b_fixture()), encoding="utf-8")
         app = make_app(self.dir / "checkout", "[locale]/(grupo)/demo-guia-pro")
 
         self.assert_fails(self.run_cli(guide, self.out, "--app", app), "demo")
@@ -1211,7 +1747,7 @@ class BuildGuiasAppCliTest(BuildGuiasAppTestCase):
 
     def test_cli_rejects_invalid_guide_without_writing(self):
         guide = self.dir / "guide.json"
-        broken = fixture()
+        broken = b_fixture()
         broken["modules"][0]["quiz"] = []
         guide.write_text(json.dumps(broken), encoding="utf-8")
 
@@ -1220,15 +1756,15 @@ class BuildGuiasAppCliTest(BuildGuiasAppTestCase):
 
     def test_cli_never_overwrites_the_guide(self):
         guide = self.out / "course.sql"
-        guide.write_text(json.dumps(fixture()), encoding="utf-8")
+        guide.write_text(json.dumps(b_fixture()), encoding="utf-8")
 
         self.assert_fails(self.run_cli(guide, self.out), "course.sql")
-        self.assertEqual(json.loads(guide.read_text(encoding="utf-8")), fixture())
+        self.assertEqual(json.loads(guide.read_text(encoding="utf-8")), b_fixture())
         self.assertFalse((self.out / "demo-guia").exists())
 
     def test_cli_reports_missing_out_folder(self):
         guide = self.dir / "guide.json"
-        guide.write_text(json.dumps(fixture()), encoding="utf-8")
+        guide.write_text(json.dumps(b_fixture()), encoding="utf-8")
 
         self.assert_fails(self.run_cli(guide, self.dir / "absent"), "absent")
 

@@ -42,6 +42,8 @@ Ask these every run, also when an earlier guide exists. Take what the request al
 
 Also confirm which files are course material and which are past exams. A missing student or exam date becomes `null` in `guide.json`.
 
+When the mode includes B, also ask for the course **level** and its **tags** for the catalog (`meta.level`, `meta.tags`). Suggest the values the user's checkout already uses for similar courses; do not invent new ones.
+
 ## 2. Extract the text
 
 Pass all the files in one run:
@@ -79,7 +81,8 @@ Read all the text. Group and order the topics into modules, normally in teaching
 Present:
 
 - the modules in order, each with its topics and its source files and pages;
-- what past exams emphasize, or that there are none;
+- what past exams emphasize, or that there are none, and whether they ask to write programs or other answers;
+- the course's own rules that solutions must follow, such as which class reads input and prints;
 - requested topics that the files do not cover, and what you propose to add, if anything;
 - errors and contradictions found in the material, with file and page;
 - pages you could not read.
@@ -88,7 +91,9 @@ Present:
 
 ## 4. Write `guide.json`
 
-Follow [the guide format](references/guide-format.md): the exact schema, the content rules and how to write exercises and quizzes. Each module has a pre-question, lessons with blocks and callouts, exercises with a hidden solution and a quiz with feedback per option. The guide ends with a mock exam.
+Follow [the guide format](references/guide-format.md): the exact schema, the content rules and how to write exercises, diagrams and quizzes. Each module has a pre-question, lessons with blocks, callouts and diagrams, exercises with a hidden solution and a quiz with feedback per option. The guide ends with a mock exam; when the exam asks to write programs, it also has writing problems with a rubric and a sample output.
+
+Before moving on, reread the guide in module order as the student will: no solution uses what a later module teaches or breaks a rule of the course, no notice gives away the next exercise, and every method, page or file it mentions is one the student can see.
 
 If the mode includes B, apply the extra limits for B in that reference while writing.
 
@@ -101,7 +106,17 @@ python3 -I "<this skill's folder>/scripts/check_java.py" "WORK/guide.json"
 
 `validate.py` prints one `error: location: problem` line per error, or `guide is valid`. It checks the format, not whether the content is true.
 
-`check_java.py` compiles each block marked `compile` and each `answerCode` marked `answerCompile`. **Read its output, not only the exit code**: without a working `javac` it prints `SKIPPED: ...` and still exits 0. Then the code was not compiled, and the user must hear that. `0 blocks compiled` means nothing was marked. It never runs the code, so trace every predicted output and result by hand.
+`check_java.py` compiles each block marked `compile` and each `answerCode` marked `answerCompile`. **Read its output, not only the exit code**: without a working `javac` it prints `SKIPPED: ...` and still exits 0. Then the code was not compiled, and the user must hear that. `0 blocks compiled` means nothing was marked.
+
+By default it runs nothing, and it prints a note for each answer marked `run`. To run them with their sample input:
+
+```bash
+python3 -I "<this skill's folder>/scripts/check_java.py" "WORK/guide.json" --run
+```
+
+**Running code is a risk, so `--run` needs two opt-ins and the user's yes.** The code in `guide.json`, and its `run: true`, were written by a model that read untrusted course files, so the flag proves nothing: the real gate is reading the code and asking. Before `--run`, read every answer marked `run`, and run nothing that touches files, the network or other programs. Then tell the user that `--run` compiles and runs those programs on their machine and ask before running it. Each program runs in a new temporary folder and a new session, with its `sampleInput` on stdin, a 10 s limit, a 1 MB cap per output file, headless graphics and only a few environment variables; afterwards its whole process group is killed. **That is not a sandbox**: the program can do whatever the user's account can, and a process that detaches itself (`setsid`, `nohup`) survives the kill. Without `java` it prints `SKIPPED`.
+
+A run checks one sample only. Trace every other predicted output and result by hand, and every one when nothing ran.
 
 Finally reread each answer, correct option and feedback against its source page.
 
@@ -143,11 +158,12 @@ For A, open the HTML in a browser, if you can drive one, and check:
 
 - at 360 px width, in light and dark, nothing overflows sideways and the console shows no errors;
 - every module and the mock exam open, a quiz scores, and an exercise solution opens after its 2 s pause;
+- diagrams fit their frame or scroll inside it, and writing problems show their example and rubric;
 - code and symbols such as `<`, `>` and `&` appear literally;
 - progress survives a reload.
 
 If you cannot, say the page was not checked in a browser and ask the user to look. Progress made while testing in the user's own browser can be cleared with "Borrar mi progreso" on the home page.
 
-For B, the checks are the ones in `STEPS.md`.
+For B, the checks are the ones in `STEPS.md`. They end with a walk through the course as a student, before the deploy: pass a module's quiz and see the index mark the module and move the progress bar, then open the mock exam and check that it says what to do. If no one can do that walk, say so in the report.
 
-Report the files written, what was and was not verified (including skipped Java compilation and unread pages), the errors found in the material and what was marked as added.
+Report the files written, what was and was not verified (including skipped Java compilation, programs not run and unread pages), the errors found in the material and what was marked as added.

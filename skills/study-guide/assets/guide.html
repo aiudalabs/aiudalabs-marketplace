@@ -220,7 +220,8 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; color: 
   overflow-wrap: anywhere;
 }
 .prose h2::before, h2.section::before { content: ""; flex-shrink: 0; width: 22px; height: 3px; border-radius: 2px; background: var(--course); }
-.text { white-space: pre-line; }
+/* anywhere, unlike break-word, also lets a flex item shrink below a long word. */
+.text { white-space: pre-line; overflow-wrap: anywhere; }
 /* :where() keeps these defaults at element specificity, so classed paragraphs
    (.eyebrow, .quiz-intro, .q-text, .micro, .done-line) keep their own styles. */
 :where(.prose) :where(p, li) { font-size: var(--fs-prose); line-height: 1.75; color: var(--ink2); }
@@ -296,6 +297,43 @@ pre.code code { background: none; border: 0; padding: 0; color: inherit; font-si
 .answer code { background: color-mix(in srgb, var(--on-course) 15%, transparent); border-color: color-mix(in srgb, var(--on-course) 25%, transparent); color: var(--on-course); }
 .done-line { margin: 12px 0 0; font-family: var(--mono); font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--success-ink); }
 
+.sample-label { margin-top: 4px; }
+.rubric { margin: 0 0 14px; }
+.prose .rubric ul { margin-bottom: 0; }
+
+/* Diagrams: boxes and tables, wide parts scroll inside the figure */
+.diagram { margin: 22px 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--r); min-width: 0; }
+.diagram .eyebrow { margin-bottom: 12px; }
+.dg-body, .dg-tree, .dg-branch, .dg-path, .dg-steps { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; width: 100%; }
+.dg-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: flex-start; width: 100%; }
+.dg-kids { border-top: 2px solid var(--line); padding-top: 12px; }
+.dg-path { flex: 1 1 120px; gap: 4px; width: auto; }
+.dg-steps { gap: 4px; }
+.uml, .dg-box { border: 2px solid var(--course); border-radius: var(--r-sm); background: var(--card); color: var(--ink); font: var(--fs-caption)/1.6 var(--mono); overflow-wrap: anywhere; }
+.uml { flex: 0 1 230px; min-width: 130px; }
+.uml-head { padding: 6px 10px; text-align: center; }
+.uml-rows { border-top: 1px solid var(--course); padding: 6px 10px; }
+.dg-box { max-width: 100%; padding: 7px 12px; text-align: center; white-space: pre-line; }
+.dg-box.is-null { border-style: dashed; }
+.dg-note { font-size: var(--fs-caption); color: var(--ink3); text-align: center; overflow-wrap: anywhere; }
+.dg-arrow { color: var(--course-ink); font-weight: 800; }
+.dg-test { max-width: 100%; padding: 7px 18px; border: 2px solid var(--course); border-radius: var(--r-full); font: 700 var(--fs-caption)/1.6 var(--mono); color: var(--ink); text-align: center; overflow-wrap: anywhere; }
+.refs { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.ref { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ref > .dg-box:first-child { flex: 0 1 130px; min-width: 0; }
+.ref > .dg-box:last-child { flex: 0 1 220px; min-width: 0; }
+.dg-scroll { max-width: 100%; overflow-x: auto; }
+.dg-name { font: var(--fs-caption)/1.6 var(--mono); color: var(--ink3); }
+.cells { display: flex; }
+.cell-col { flex: 0 0 auto; text-align: center; }
+.cell { min-width: 48px; margin-left: -1.5px; padding: 8px 6px; border: 1.5px solid var(--course); background: var(--card); color: var(--ink); font: 700 var(--fs-caption)/1.6 var(--mono); white-space: nowrap; }
+.cell-col:first-child .cell { margin-left: 0; }
+.cell-index { font: var(--fs-caption)/1.6 var(--mono); color: var(--ink4); }
+table.grid { border-collapse: collapse; }
+.grid td { padding: 7px 8px; border: 1.5px solid var(--course); background: var(--card); color: var(--ink); font: var(--fs-caption)/1.6 var(--mono); text-align: center; }
+.grid th { padding: 4px 3px; font: 400 var(--fs-micro)/1.4 var(--mono); color: var(--ink4); }
+.cell.is-marked, .grid td.is-marked { background: color-mix(in srgb, var(--course) 22%, var(--card)); }
+
 /* Quiz */
 .quiz { margin: 36px 0; padding: 20px 16px; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r-lg); }
 .quiz-intro { margin: 0 0 10px; font-size: var(--fs-body); line-height: 1.65; color: var(--ink3); }
@@ -310,7 +348,7 @@ pre.code code { background: none; border: 0; padding: 0; color: inherit; font-si
   line-height: 1.55; text-align: left; cursor: pointer;
   transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
-.option > span:last-child { min-width: 0; }
+.option > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .option:not([aria-disabled="true"]):hover { border-color: var(--course); box-shadow: var(--shadow-1); }
 .option[aria-disabled="true"] { cursor: default; }
 .mark { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-top: 2px; border-radius: var(--r-full); border: 1.5px solid var(--ink4); color: var(--bg); font-size: 11px; font-weight: 900; line-height: 1; }
@@ -413,7 +451,7 @@ pre.code code { background: none; border: 0; padding: 0; color: inherit; font-si
   function h(tag, props, ...kids) {
     const node = document.createElement(tag);
     Object.entries(props || {}).forEach(([key, value]) => setProp(node, key, value));
-    kids.flat().forEach((kid) => {
+    kids.flat(Infinity).forEach((kid) => {
       if (kid !== null && kid !== undefined && kid !== false) node.append(kid);
     });
     return node;
@@ -516,6 +554,8 @@ pre.code code { background: none; border: 0; padding: 0; color: inherit; font-si
     return saved;
   }
 
+  const problems = guide.exam.problems || [];
+  const count = (n, one, many) => n + " " + (n === 1 ? one : many);
   const quizBest = (mod) => bestFor(state.quiz[mod.num], mod.quiz);
   const examBest = () => bestFor(state.exam, guide.exam.questions);
 
@@ -527,8 +567,8 @@ pre.code code { background: none; border: 0; padding: 0; color: inherit; font-si
   }
 
   function refreshProgress() {
-    let done = passed(examBest()) ? 1 : 0;
-    let total = 1;
+    let done = (passed(examBest()) ? 1 : 0) + problems.filter((ex) => state.exercises[ex.id]).length;
+    let total = 1 + problems.length;
     modules.forEach((mod) => { const p = moduleProgress(mod); done += p.done; total += p.total; });
     const pct = Math.round((done / total) * 100);
     const bar = document.getElementById("overall");
@@ -601,12 +641,76 @@ pre.code code { background: none; border: 0; padding: 0; color: inherit; font-si
     return "ya pasó";
   }
 
+  /* ── Diagrams: text is shown as written, backticks included ── */
+
+  function umlBox(item) {
+    const rows = (items) => Boolean(items && items.length) && h("div", { class: "uml-rows" }, items.map((row) => h("div", { text: row })));
+    return h("div", { class: "uml" },
+      h("div", { class: "uml-head" }, item.tag && h("div", { class: "dg-note", text: item.tag }), h("strong", { text: item.name })),
+      rows(item.attrs), rows(item.methods));
+  }
+
+  function cellsNode(part) {
+    const mark = part.mark || [];
+    const cols = part.values.map((value, i) => h("div", { class: "cell-col" },
+      h("div", { class: "cell" + (mark.includes(i) ? " is-marked" : ""), text: String(value) }),
+      part.index !== false && h("div", { class: "cell-index", text: "[" + i + "]" })));
+    return h("div", { class: "dg-scroll" }, part.name && h("div", { class: "dg-name", text: part.name }), h("div", { class: "cells" }, cols));
+  }
+
+  function gridNode(part) {
+    const marked = new Set((part.mark || []).map((m) => m[0] + "," + m[1]));
+    const head = h("tr", null, h("th"), part.rows[0].map((_, c) => h("th", { text: part.head ? part.head[c] : "[" + c + "]" })));
+    const body = part.rows.map((row, r) => h("tr", null,
+      h("th", { text: part.side ? part.side[r] : "[" + r + "]" }),
+      row.map((value, c) => h("td", { class: marked.has(r + "," + c) ? "is-marked" : null, text: String(value) }))));
+    return h("div", { class: "dg-scroll" }, h("table", { class: "grid" }, h("thead", null, head), h("tbody", null, body)));
+  }
+
+  function refsNode(part) {
+    // A reference without "to" holds null.
+    return h("div", { class: "refs" }, part.items.map((item) => h("div", { class: "ref" },
+      h("div", { class: "dg-box", text: item.from }),
+      h("span", { class: "dg-arrow", role: "img", "aria-label": "apunta a", text: "→" }),
+      h("div", { class: "dg-box" + (item.to === undefined ? " is-null" : ""), text: item.to === undefined ? "null (ningún objeto)" : item.to }))));
+  }
+
+  function stepsNode(items) {
+    return h("div", { class: "dg-steps" }, items.map((step, i) => [
+      i > 0 && h("span", { class: "dg-arrow", "aria-hidden": "true", text: "↓" }),
+      h("div", { class: "dg-box", text: step })]));
+  }
+
+  const PARTS = {
+    classes: (part) => h("div", { class: "dg-row" }, part.items.map(umlBox)),
+    tree: (part) => h("div", { class: "dg-tree" },
+      h("div", { class: "dg-row" }, umlBox(part.parent)),
+      h("div", { class: "dg-note", text: "▲ " + (part.label || "extends") }),
+      h("div", { class: "dg-row dg-kids" }, part.kids.map(umlBox))),
+    cells: cellsNode,
+    grid: gridNode,
+    refs: refsNode,
+    steps: (part) => stepsNode(part.items),
+    branch: (part) => h("div", { class: "dg-branch" },
+      h("div", { class: "dg-test", text: "◇ " + part.test }),
+      h("div", { class: "dg-row" }, part.paths.map((path) => h("div", { class: "dg-path" },
+        h("div", { class: "dg-note", text: path.label + " ↓" }), stepsNode(path.steps))))),
+    note: (part) => h("div", { class: "dg-note", text: part.text }),
+  };
+
+  function diagram(block) {
+    return h("figure", { class: "diagram" },
+      h("figcaption", { class: "eyebrow", text: block.title }),
+      h("div", { class: "dg-body" }, block.parts.map((part) => PARTS[part.t](part))));
+  }
+
   /* ── Content blocks ── */
 
   function blockNode(block) {
     if (block.t === "p") return h("p", { class: "text" }, rich(block.text));
     if (block.t === "list") return h("ul", null, block.items.map((item) => h("li", { class: "text" }, rich(item))));
     if (block.t === "code") return codeBlock(block.code);
+    if (block.t === "diagram") return diagram(block);
     return h("div", { class: "callout callout-" + block.type },
       h("span", { class: "callout-label" }, h("span", { "aria-hidden": "true", text: CALLOUT_ICONS[block.type] }), rich(block.label)),
       h("p", { class: "text" }, rich(block.text)));
@@ -664,6 +768,10 @@ pre.code code { background: none; border: 0; padding: 0; color: inherit; font-si
 
   /* ── Exercise: the solution opens after a 2 s pause to think ── */
 
+  function sample(label, text) {
+    return [h("span", { class: "label sample-label", text: label }), codeBlock(text, label)];
+  }
+
   function exercise(ex) {
     let phase = "idle";
     let open = false;
@@ -685,6 +793,11 @@ pre.code code { background: none; border: 0; padding: 0; color: inherit; font-si
         ex.added && addedChip()),
       h("p", { class: "text" }, rich(ex.prompt)),
       ex.code && codeBlock(ex.code, "Código del ejercicio"),
+      ex.sampleInput && sample("Ejemplo de entrada", ex.sampleInput),
+      ex.sampleOutput && sample("Ejemplo de salida", ex.sampleOutput),
+      ex.rubric && h("div", { class: "rubric" },
+        h("span", { class: "label", text: "Rúbrica: compara tu solución con esto" }),
+        h("ul", null, ex.rubric.map((item) => h("li", { class: "text" }, rich(item))))),
       button, panel, doneLine);
 
     function label() {
@@ -917,7 +1030,9 @@ pre.code code { background: none; border: 0; padding: 0; color: inherit; font-si
 
   function examCard() {
     const best = examBest();
-    const sub = guide.exam.questions.length + " preguntas" + (best ? " · mejor resultado " + best.correct + "/" + best.total : "");
+    const sub = count(guide.exam.questions.length, "pregunta", "preguntas")
+      + (problems.length ? " · " + count(problems.length, "problema", "problemas") + " para escribir" : "")
+      + (best ? " · mejor resultado " + best.correct + "/" + best.total : "");
     return h("a", { class: "card module-card" + (passed(best) ? " is-complete" : ""), href: "#simulacro" },
       h("span", { class: "ex-num", text: "SIM" }),
       h("span", { class: "card-body" },
@@ -1020,16 +1135,39 @@ pre.code code { background: none; border: 0; padding: 0; color: inherit; font-si
     ]);
   }
 
+  function examIntro() {
+    const questions = count(guide.exam.questions.length, "pregunta", "preguntas");
+    if (!problems.length) return h("p", { class: "lead", text: "Hazlo cuando termines los módulos, como si fuera el examen real." });
+    // Routing uses the hash, so the jump to part 2 scrolls instead of linking.
+    const jump = h("button", { type: "button", class: "btn btn-outline btn-sm" }, "Ir a la parte 2");
+    jump.addEventListener("click", () => document.getElementById("parte-2").scrollIntoView());
+    return [
+      h("p", { class: "lead", text: "Hazlo cuando termines los módulos, como si fuera el examen real. Tiene dos partes y puedes hacerlas en el orden que quieras." }),
+      h("ul", { class: "plan-items" },
+        h("li", { text: "Parte 1: " + questions + ". Elige una opción en cada una; al elegir ves si acertaste y por qué." }),
+        h("li", { text: "Parte 2: " + count(problems.length, "problema", "problemas") + " para escribir. Resuélvelos por tu cuenta, compara con el ejemplo y la rúbrica, y después abre la solución." })),
+      h("p", { class: "mt" }, jump),
+    ];
+  }
+
+  function problemsSection() {
+    if (!problems.length) return null;
+    return h("section", { class: "prose", id: "parte-2", "aria-label": "Parte 2" },
+      h("h2", { text: "Parte 2: problemas para escribir" }),
+      h("p", { class: "note", text: "Escribe la solución completa; si es un programa, pruébalo en tu computadora con el ejemplo de entrada. Esta página no ejecuta ni califica tu código: compáralo con la rúbrica y con la solución." }),
+      problems.map(exercise));
+  }
+
   function showExam() {
     setView("Simulacro de examen · " + plain(meta.title), [
       h("nav", { class: "crumbs", "aria-label": "Ruta" }, h("a", { href: "#inicio", text: "← Inicio" })),
       h("header", { class: "hero" },
         h("p", { class: "eyebrow" }, rich(meta.subject)),
         h("h1", { tabindex: "-1", text: "Simulacro de examen" }),
-        h("p", { class: "lead", text: "Hazlo cuando termines los módulos, como si fuera el examen real." })),
+        examIntro()),
       h("div", { class: "prose" }, quiz({
         id: "simulacro",
-        title: "Simulacro · " + guide.exam.questions.length + " preguntas",
+        title: (problems.length ? "Parte 1 · " : "Simulacro · ") + count(guide.exam.questions.length, "pregunta", "preguntas"),
         intro: "Elige tu respuesta. Recibes feedback inmediato. Se aprueba con 70% o más; puedes reintentarlo las veces que quieras.",
         passHint: "Necesitas 70% o más para aprobar el simulacro.",
         questions: guide.exam.questions,
@@ -1038,6 +1176,7 @@ pre.code code { background: none; border: 0; padding: 0; color: inherit; font-si
         nextHref: "#inicio",
         nextLabel: "Volver al inicio",
       })),
+      problemsSection(),
     ]);
   }
 
