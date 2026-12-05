@@ -1,0 +1,9 @@
+[
+  { "query": "Tengo parcial de Estructuras de Datos en Java en dos semanas. Aquí están las diapositivas de clase en PDF y el examen del año pasado, hazle una guía de estudio.", "should_trigger": true },
+  { "query": "Prepárame para el examen de historia del viernes con estos apuntes en Word: resúmenes, ejercicios y un simulacro.", "should_trigger": true },
+  { "query": "Turn these 8 lecture decks into an exam study guide for my son, with quizzes and a day-by-day plan until December 18.", "should_trigger": true },
+  { "query": "I have my databases course PDFs and a final coming up. Make me an interactive page where I can practice with hidden solutions and a mock exam.", "should_trigger": true },
+  { "query": "Draft section 3.2 of my probability textbook following the chapter plan, with a worked example and the page budget.", "should_trigger": false, "use_instead": "textbook-methodology" },
+  { "query": "Haz una revisión de literatura sobre cómo la práctica de recuperación mejora el aprendizaje, con citas verificables.", "should_trigger": false, "use_instead": "lit-review" },
+  { "query": "I wrote a study guide for the nursing board exam and want to sell it on Amazon KDP and Gumroad. How do I format and publish it?", "should_trigger": false, "use_instead": "ebook-publishing" }
+]

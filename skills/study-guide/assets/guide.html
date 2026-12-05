@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>__GUIDE_TITLE__</title>
+<style>
+/* Design tokens. Fonts are not downloaded: each stack ends in a system font. */
+:root {
+  color-scheme: light;
+  --md-sys-color-primary: #B02F00;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-error: #BA1A1A;
+  --md-sys-color-error-container: #FFDAD6;
+  --md-sys-color-surface: #FFFBFF;
+  --md-sys-color-surface-container-low: #FEF1ED;
+  --md-sys-color-surface-container: #F8EBE8;
+  --md-sys-color-surface-container-high: #F3E5E2;
+  --md-sys-color-on-surface: #201A18;
+  --md-sys-color-on-surface-variant: #53433F;
+  --md-sys-color-outline-variant: #D8C2BC;
+  --md-sys-color-inverse-surface: #362F2D;
+  --md-sys-color-inverse-on-surface: #FBEEEB;
+
+  --bg: var(--md-sys-color-surface);
+  --bg2: var(--md-sys-color-surface-container);
+  --bg3: var(--md-sys-color-surface-container-high);
+  --card: var(--md-sys-color-surface-container-low);
+  --line: var(--md-sys-color-outline-variant);
+  --ink: var(--md-sys-color-on-surface);
+  --ink2: #362F2D;
+  --ink3: var(--md-sys-color-on-surface-variant);
+  --ink4: #766661;
+  --accent: var(--md-sys-color-primary);
+  --emerald: #0A7B5A;
+  --emerald-soft: rgba(10, 123, 90, 0.06);
+  --success: #16A34A;
+  --success-ink: #15803D;
+  --success-soft: #F0FDF4;
+  --success-line: #BBF7D0;
+  --warn-ink: #92400E;
+  --warn-soft: #FFFBEB;
+  --warn-line: #FDE68A;
+  --danger: var(--md-sys-color-error);
+  --danger-soft: var(--md-sys-color-error-container);
+
+  /* The page sets --course from meta.color and --on-course to the readable ink. */
+  --course: var(--md-sys-color-primary);
+  --on-course: var(--md-sys-color-on-primary);
+  --course-ink: var(--course);
+
+  --display: "Roboto Flex", "Roboto", system-ui, sans-serif;
+  --serif: "Roboto Serif", Georgia, serif;
+  --mono: "Roboto Mono", ui-monospace, monospace;
+
+  --fs-h1: clamp(1.75rem, 4.5vw, 2.75rem);
+  --fs-h2: 1.375rem;
+  --fs-h3: 1.0625rem;
+  --fs-lead: 1.0625rem;
+  --fs-body: 1rem;
+  --fs-prose: 1.0625rem;
+  --fs-small: 0.875rem;
+  --fs-caption: 0.75rem;
+  --fs-micro: 0.6875rem;
+
+  --r-sm: 8px;
+  --r: 12px;
+  --r-lg: 16px;
+  --r-full: 999px;
+  --shadow-1: 0 1px 2px rgba(13, 13, 15, 0.04), 0 2px 8px rgba(13, 13, 15, 0.04);
+  --shadow-2: 0 2px 4px rgba(13, 13, 15, 0.05), 0 8px 24px rgba(13, 13, 15, 0.08);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 150ms;
+  --t-med: 300ms;
+  --t-slow: 500ms;
+  --max-content: 740px;
+}
+
+.dark {
+  color-scheme: dark;
+  --md-sys-color-primary: #FFB5A0;
+  --md-sys-color-on-primary: #5F1500;
+  --md-sys-color-error: #FFB4AB;
+  --md-sys-color-error-container: #93000A;
+  --md-sys-color-surface: #201A18;
+  --md-sys-color-surface-container-low: #201A18;
+  --md-sys-color-surface-container: #251E1C;
+  --md-sys-color-surface-container-high: #2F2827;
+  --md-sys-color-on-surface: #EDE0DD;
+  --md-sys-color-on-surface-variant: #D8C2BC;
+  --md-sys-color-outline-variant: #53433F;
+  --md-sys-color-inverse-surface: #EDE0DD;
+  --md-sys-color-inverse-on-surface: #362F2D;
+
+  --course-ink: color-mix(in oklab, var(--course) 55%, #fff);
+  --ink2: #DED3D0;
+  --ink4: #A9958F;
+  --emerald-soft: rgba(95, 207, 171, 0.10);
+  --success: #4ADE80;
+  --success-ink: #7FE7A8;
+  --success-soft: #10251A;
+  --success-line: #1E4630;
+  --warn-ink: #F5C066;
+  --warn-soft: #251C07;
+  --warn-line: #4A3A12;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-contrast: more) {
+  :root { --md-sys-color-on-surface-variant: #3E3E46; --ink4: #55525A; }
+  .dark { --md-sys-color-on-surface-variant: #C9C4BA; --ink4: #B0AaA0; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button, textarea { font: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--course-ink); outline-offset: 2px; border-radius: 2px; }
+::selection { background: color-mix(in srgb, var(--md-sys-color-primary) 22%, transparent); color: var(--ink); }
+
+.wrap { max-width: var(--max-content); margin: 0 auto; padding: 0 16px; }
+
+/* Header */
+.top { border-bottom: 1px solid var(--line); background: var(--bg); }
+.top-row { display: flex; align-items: center; gap: 12px; min-height: 60px; }
+.brand { flex: 1; min-width: 0; font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere; padding: 10px 0; }
+.top-progress { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; }
+.top-progress .progress-track { flex: 1; }
+.micro { font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink4); }
+.storage-note {
+  margin: 12px auto 0; padding: 10px 14px; border-radius: var(--r-sm);
+  background: var(--warn-soft); border: 1px solid var(--warn-line); color: var(--warn-ink); font-size: var(--fs-small);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 11px 20px; border-radius: var(--r); border: 1.5px solid transparent;
+  font-family: var(--display); font-size: var(--fs-small); font-weight: 700; line-height: 1.2;
+  cursor: pointer; text-align: center; white-space: normal;
+  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
+              box-shadow var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--course); border-color: var(--course); color: var(--on-course); }
+.btn-primary:hover {
+  background-image: linear-gradient(0deg, color-mix(in srgb, var(--on-course) 10%, transparent), color-mix(in srgb, var(--on-course) 10%, transparent));
+  box-shadow: var(--shadow-2);
+}
+.btn-outline { background: var(--card); border-color: var(--line); color: var(--ink2); }
+.btn-outline:hover { border-color: var(--ink4); background: color-mix(in srgb, var(--ink) 8%, var(--card)); box-shadow: var(--shadow-1); }
+.btn-ghost { background: transparent; color: var(--ink3); }
+.btn-ghost:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+.btn-lg { padding: 14px 26px; font-size: var(--fs-body); border-radius: var(--r-lg); }
+.btn-sm { position: relative; min-height: 0; padding: 7px 14px; font-size: 13px; border-radius: var(--r-sm); }
+.btn-sm::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.toggle::before {
+  content: ""; display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 4px; font-size: 12px; line-height: 1;
+}
+.toggle[aria-pressed="true"] { border-color: var(--success-line); background: var(--success-soft); color: var(--success-ink); }
+.toggle[aria-pressed="true"]::before { content: "✓"; }
+#theme[aria-pressed="true"] { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Surfaces */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-1); }
+.eyebrow {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 10px;
+  font-family: var(--mono); font-size: var(--fs-caption); font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--course-ink);
+}
+.eyebrow::before { content: ""; flex-shrink: 0; width: 20px; height: 2px; background: var(--course); border-radius: 1px; }
+.progress-track { height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0; background: var(--course); border-radius: 3px; transition: width var(--t-slow) var(--ease); }
+.added {
+  display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--r-full);
+  border: 1.5px dashed var(--ink4); color: var(--ink3); background: var(--bg2);
+  font-family: var(--mono); font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.added-block { border-left: 2px dashed var(--ink4); padding-left: 14px; margin: 0 0 16px; }
+.added-block > .added { margin-bottom: 8px; }
+.added-block > :last-child { margin-bottom: 0; }
+
+/* Content */
+main { padding-bottom: 64px; }
+.view { animation: rise var(--t-slow) var(--ease) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+h1 {
+  font: 900 var(--fs-h1)/1.08 var(--display); letter-spacing: -0.035em;
+  margin: 0 0 14px; color: var(--ink); overflow-wrap: anywhere;
+}
+h1:focus { outline: none; }
+h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--course-ink); }
+.hero { padding: 32px 0 8px; }
+.lead { font-size: var(--fs-lead); color: var(--ink3); margin: 0 0 14px; }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-top: 16px; }
+.crumbs a { color: var(--course-ink); font-weight: 700; font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 3px; }
+.sources { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; margin: 0 0 8px; font-size: var(--fs-small); color: var(--ink3); }
+.sources ul { display: contents; list-style: none; }
+.sources li { font-family: var(--mono); font-size: var(--fs-caption); background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 2px 8px; overflow-wrap: anywhere; min-width: 0; }
+
+.prose { color: var(--ink2); }
+.prose h2, h2.section {
+  display: flex; align-items: center; gap: 12px; margin: 44px 0 18px;
+  font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.prose h2::before, h2.section::before { content: ""; flex-shrink: 0; width: 22px; height: 3px; border-radius: 2px; background: var(--course); }
+/* anywhere, unlike break-word, also lets a flex item shrink below a long word. */
+.text { white-space: pre-line; overflow-wrap: anywhere; }
+/* :where() keeps these defaults at element specificity, so classed paragraphs
+   (.eyebrow, .quiz-intro, .q-text, .micro, .done-line) keep their own styles. */
+:where(.prose) :where(p, li) { font-size: var(--fs-prose); line-height: 1.75; color: var(--ink2); }
+:where(.prose) p { margin: 0 0 16px; }
+:where(.prose) ul { margin: 0 0 16px; padding-left: 22px; }
+:where(.prose) li { margin-bottom: 8px; }
+.prose li::marker { color: var(--course-ink); }
+code {
+  font-family: var(--mono); font-size: 0.875em; background: var(--bg2); border: 1px solid var(--line);
+  padding: 1px 6px; border-radius: 5px; color: var(--ink); overflow-wrap: anywhere;
+}
+pre.code {
+  max-width: 100%; overflow-x: auto; margin: 0 0 16px; padding: 14px 16px; border-radius: var(--r);
+  background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface);
+  font: 14px/1.6 var(--mono); tab-size: 4; white-space: pre;
+}
+pre.code code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; overflow-wrap: normal; }
+.lesson-end { display: flex; justify-content: flex-end; margin-top: 4px; }
+
+/* Callouts */
+.callout { margin: 22px 0; padding: 18px 22px; border-radius: var(--r); border-left: 3px solid var(--c-line); background: var(--c-bg); }
+.callout-label {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px;
+  font-family: var(--mono); font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-label);
+}
+.prose .callout p { margin: 0; }
+.callout-why { --c-bg: var(--emerald-soft); --c-line: var(--emerald); --c-label: var(--emerald); }
+.callout-tip { --c-bg: var(--warn-soft); --c-line: var(--warn-line); --c-label: var(--warn-ink); }
+.callout-warn { --c-bg: var(--danger-soft); --c-line: var(--danger); --c-label: var(--danger); }
+.callout-success { --c-bg: var(--success-soft); --c-line: var(--success); --c-label: var(--success-ink); }
+.dark .callout-why { --c-label: #5FCFAB; }
+
+/* Pre-question */
+.prequestion { margin: 28px 0; padding: 22px 20px; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--course); border-radius: var(--r); box-shadow: var(--shadow-1); }
+.tag { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; font-family: var(--mono); font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--course-ink); }
+.prequestion .pq-question { font: italic 400 1.35rem/1.35 var(--serif); color: var(--ink); margin: 0 0 16px; }
+.input {
+  display: block; width: 100%; min-height: 64px; padding: 12px 16px; resize: vertical;
+  border-radius: var(--r); border: 1.5px solid var(--line); background: var(--bg2); color: var(--ink); line-height: 1.6;
+}
+.input::placeholder { color: var(--ink4); }
+.input:focus { outline: none; border-color: var(--course); box-shadow: 0 0 0 3px color-mix(in srgb, var(--course) 12%, transparent); }
+.reveal-answer { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.reveal-answer:focus { outline: none; }
+.label { display: block; margin-bottom: 8px; font-family: var(--mono); font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink4); }
+.mt { margin-top: 12px; }
+
+/* Exercises */
+.exercise { padding: 20px; margin-bottom: 14px; transition: border-color var(--t-med) var(--ease), background var(--t-med) var(--ease); }
+.exercise.is-done { border-color: var(--success-line); background: var(--success-soft); }
+.ex-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.ex-num { background: var(--course); color: var(--on-course); font: 700 var(--fs-micro)/1.4 var(--mono); padding: 4px 10px; border-radius: var(--r-sm); }
+.is-done .ex-num { background: var(--success); color: var(--bg); }
+.ex-title { flex: 1; min-width: 0; font-weight: 700; color: var(--ink); }
+.prose .exercise p { margin: 0 0 14px; }
+.reveal {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 11px 16px;
+  border-radius: var(--r); border: 1.5px dashed var(--course); background: transparent; color: var(--course-ink);
+  font-weight: 600; font-size: var(--fs-small); text-align: left; cursor: pointer;
+}
+.reveal:hover { background: color-mix(in srgb, var(--course) 7%, transparent); }
+.reveal[aria-disabled="true"] { cursor: progress; opacity: 0.7; }
+.panel { padding-top: 16px; }
+.prose ol.steps { list-style: none; margin: 0; padding: 0; }
+.prose .step::marker { content: none; }
+.step { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+.step-num { flex-shrink: 0; display: flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; border-radius: var(--r-full); background: var(--course); color: var(--on-course); font: 800 13px/1 var(--mono); }
+.step-body { min-width: 0; flex: 1; }
+.prose .step p { margin: 0; font-size: var(--fs-body); }
+.answer { margin: 14px 0; padding: 16px 20px; border-radius: var(--r); background: var(--course); color: var(--on-course); text-align: center; }
+.answer .label { color: color-mix(in srgb, var(--on-course) 72%, transparent); }
+.prose .answer p { margin: 0; color: var(--on-course); font-size: var(--fs-h3); font-weight: 700; }
+.answer code { background: color-mix(in srgb, var(--on-course) 15%, transparent); border-color: color-mix(in srgb, var(--on-course) 25%, transparent); color: var(--on-course); }
+.done-line { margin: 12px 0 0; font-family: var(--mono); font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--success-ink); }
+
+.sample-label { margin-top: 4px; }
+.rubric { margin: 0 0 14px; }
+.prose .rubric ul { margin-bottom: 0; }
+
+/* Diagrams: boxes and tables, wide parts scroll inside the figure */
+.diagram { margin: 22px 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--r); min-width: 0; }
+.diagram .eyebrow { margin-bottom: 12px; }
+.dg-body, .dg-tree, .dg-branch, .dg-path, .dg-steps { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; width: 100%; }
+.dg-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: flex-start; width: 100%; }
+.dg-kids { border-top: 2px solid var(--line); padding-top: 12px; }
+.dg-path { flex: 1 1 120px; gap: 4px; width: auto; }
+.dg-steps { gap: 4px; }
+.uml, .dg-box { border: 2px solid var(--course); border-radius: var(--r-sm); background: var(--card); color: var(--ink); font: var(--fs-caption)/1.6 var(--mono); overflow-wrap: anywhere; }
+.uml { flex: 0 1 230px; min-width: 130px; }
+.uml-head { padding: 6px 10px; text-align: center; }
+.uml-rows { border-top: 1px solid var(--course); padding: 6px 10px; }
+.dg-box { max-width: 100%; padding: 7px 12px; text-align: center; white-space: pre-line; }
+.dg-box.is-null { border-style: dashed; }
+.dg-note { font-size: var(--fs-caption); color: var(--ink3); text-align: center; overflow-wrap: anywhere; }
+.dg-arrow { color: var(--course-ink); font-weight: 800; }
+.dg-test { max-width: 100%; padding: 7px 18px; border: 2px solid var(--course); border-radius: var(--r-full); font: 700 var(--fs-caption)/1.6 var(--mono); color: var(--ink); text-align: center; overflow-wrap: anywhere; }
+.refs { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.ref { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ref > .dg-box:first-child { flex: 0 1 130px; min-width: 0; }
+.ref > .dg-box:last-child { flex: 0 1 220px; min-width: 0; }
+.dg-scroll { max-width: 100%; overflow-x: auto; }
+.dg-name { font: var(--fs-caption)/1.6 var(--mono); color: var(--ink3); }
+.cells { display: flex; }
+.cell-col { flex: 0 0 auto; text-align: center; }
+.cell { min-width: 48px; margin-left: -1.5px; padding: 8px 6px; border: 1.5px solid var(--course); background: var(--card); color: var(--ink); font: 700 var(--fs-caption)/1.6 var(--mono); white-space: nowrap; }
+.cell-col:first-child .cell { margin-left: 0; }
+.cell-index { font: var(--fs-caption)/1.6 var(--mono); color: var(--ink4); }
+table.grid { border-collapse: collapse; }
+.grid td { padding: 7px 8px; border: 1.5px solid var(--course); background: var(--card); color: var(--ink); font: var(--fs-caption)/1.6 var(--mono); text-align: center; }
+.grid th { padding: 4px 3px; font: 400 var(--fs-micro)/1.4 var(--mono); color: var(--ink4); }
+.cell.is-marked, .grid td.is-marked { background: color-mix(in srgb, var(--course) 22%, var(--card)); }
+
+/* Quiz */
+.quiz { margin: 36px 0; padding: 20px 16px; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.quiz-intro { margin: 0 0 10px; font-size: var(--fs-body); line-height: 1.65; color: var(--ink3); }
+.quiz-meta { display: flex; flex-wrap: wrap; gap: 10px; min-height: 16px; margin: 0 0 22px; }
+.question { padding: 18px 16px; margin-bottom: 14px; }
+.q-label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font: 700 var(--fs-micro)/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--course-ink); }
+.q-text { margin: 0 0 14px; font-size: var(--fs-body); font-weight: 700; color: var(--ink); line-height: 1.5; }
+.options { display: flex; flex-direction: column; gap: 8px; }
+.option {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: 44px; padding: 11px 14px;
+  border-radius: var(--r-sm); border: 1.5px solid var(--line); background: var(--card); color: var(--ink2);
+  line-height: 1.55; text-align: left; cursor: pointer;
+  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.option > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.option:not([aria-disabled="true"]):hover { border-color: var(--course); box-shadow: var(--shadow-1); }
+.option[aria-disabled="true"] { cursor: default; }
+.mark { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-top: 2px; border-radius: var(--r-full); border: 1.5px solid var(--ink4); color: var(--bg); font-size: 11px; font-weight: 900; line-height: 1; }
+.option.is-correct { background: var(--success-soft); border-color: var(--success-line); color: var(--success-ink); }
+.option.is-correct .mark { background: var(--success); border-color: var(--success); }
+.option.is-wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+.option.is-wrong .mark { background: var(--danger); border-color: var(--danger); }
+.feedback { margin-top: 12px; padding: 12px 16px; border-radius: var(--r-sm); line-height: 1.65; }
+.feedback.ok { background: var(--success-soft); border: 1px solid var(--success-line); color: var(--success-ink); }
+.feedback.bad { background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger); }
+.result { text-align: center; padding-top: 24px; margin-top: 20px; border-top: 1px solid var(--line); }
+.score { font-size: 52px; font-weight: 900; line-height: 1; letter-spacing: -0.04em; color: var(--ink2); }
+.score.good { color: var(--success-ink); }
+.result p { margin: 12px 0 0; }
+.passed { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: var(--r-full); font: 700 var(--fs-caption)/1.4 var(--mono); color: var(--success-ink); background: var(--success-soft); }
+.hint { display: inline-block; padding: 6px 12px; border-radius: var(--r-sm); font-size: var(--fs-caption); color: var(--warn-ink); background: var(--warn-soft); }
+.result .btn-row { justify-content: center; margin-top: 18px; }
+
+/* Home */
+.meta-line { margin: 0 0 6px; color: var(--ink3); }
+.legend { margin: 20px 0 0; padding: 12px 14px; border-radius: var(--r-sm); background: var(--bg2); color: var(--ink3); font-size: var(--fs-small); }
+.legend .added { margin-right: 6px; }
+.cta { margin: 24px 0 0; }
+.cards { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.module-card { display: flex; gap: 14px; padding: 16px; transition: box-shadow var(--t-med) var(--ease), border-color var(--t-med) var(--ease); }
+.module-card:hover { box-shadow: var(--shadow-2); border-color: color-mix(in srgb, var(--course) 30%, var(--line)); }
+.module-card .ex-num { align-self: flex-start; }
+.module-card.is-complete .ex-num { background: var(--success); color: var(--bg); }
+.card-body { flex: 1; min-width: 0; }
+.card-title { display: block; font-size: 1.0625rem; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); overflow-wrap: anywhere; }
+.card-title em { font-family: var(--serif); font-weight: 400; }
+.card-sub { display: block; margin: 2px 0 10px; font-size: var(--fs-small); color: var(--ink3); }
+.card-progress { display: flex; align-items: center; gap: 10px; }
+.card-progress .progress-track { flex: 1; }
+.plan { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.plan-entry { padding: 14px 16px; }
+.plan-entry.is-today { border-color: var(--course); box-shadow: 0 0 0 1px var(--course); }
+.when { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 700; color: var(--ink); }
+.today { padding: 1px 8px; border-radius: var(--r-full); background: var(--course); color: var(--on-course); font: 700 var(--fs-micro)/1.6 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
+.plan-items { margin: 0; padding-left: 20px; }
+.plan-items li { margin: 2px 0; color: var(--ink2); }
+.plan-items li::marker { color: var(--course-ink); }
+.plan-items a { color: var(--course-ink); text-decoration: underline; text-underline-offset: 3px; }
+.plan-items .check { color: var(--success-ink); font-weight: 800; }
+.note { color: var(--ink3); font-size: var(--fs-small); margin: 0 0 14px; }
+.pager { display: grid; gap: 10px; margin-top: 40px; }
+.pager .btn { width: 100%; }
+
+@media (min-width: 560px) {
+  .quiz { padding: 28px; }
+  .question { padding: 20px; }
+  .prequestion { padding: 22px 26px; }
+  .pager { grid-template-columns: 1fr 1fr; }
+  .pager .next { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" id="brand" href="#inicio"></a>
+    <button type="button" class="btn btn-ghost btn-sm" id="theme" aria-pressed="false">Modo oscuro</button>
+  </div>
+  <div class="wrap top-progress">
+    <div class="progress-track" id="overall" role="progressbar" aria-label="Progreso de la guía" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill"></div></div>
+    <span class="micro" id="overall-label"></span>
+  </div>
+</header>
+<p class="wrap storage-note" id="storage-note" role="status" hidden>Este navegador no deja guardar tu progreso. Puedes estudiar igual, pero se perderá al cerrar la página.</p>
+<main id="main" class="wrap"></main>
+<noscript><p class="wrap">Esta guía necesita JavaScript. Actívalo en tu navegador para estudiar.</p></noscript>
+<script type="application/json" id="guide-data">__GUIDE_DATA__</script>
+<script>
+(() => {
+  "use strict";
+
+  const PASS = 0.7;
+  const FRICTION_SECONDS = 2;
+  const WEEKDAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+    "septiembre", "octubre", "noviembre", "diciembre"];
+  const CALLOUT_ICONS = { why: "◎", tip: "✦", warn: "▲", success: "✓" };
+
+  const payload = JSON.parse(document.getElementById("guide-data").textContent);
+  const guide = payload.guide;
+  const meta = guide.meta;
+  const modules = guide.modules;
+  const byNum = new Map(modules.map((m) => [m.num, m]));
+  const root = document.documentElement;
+  const main = document.getElementById("main");
+  const note = document.getElementById("storage-note");
+  const themeBtn = document.getElementById("theme");
+  const KEY = "study-guide:" + meta.id;
+
+  /* ── DOM helpers: every string goes in as text, never as HTML ── */
+
+  function h(tag, props, ...kids) {
+    const node = document.createElement(tag);
+    Object.entries(props || {}).forEach(([key, value]) => setProp(node, key, value));
+    kids.flat(Infinity).forEach((kid) => {
+      if (kid !== null && kid !== undefined && kid !== false) node.append(kid);
+    });
+    return node;
+  }
+
+  function setProp(node, key, value) {
+    if (value === null || value === undefined || value === false) return;
+    if (key === "class") { node.className = value; return; }
+    if (key === "text") { node.textContent = value; return; }
+    if (key.startsWith("on")) { node.addEventListener(key.slice(2), value); return; }
+    node.setAttribute(key, value === true ? "" : String(value));
+  }
+
+  /** Plain text where `backticks` mark inline code. An unpaired backtick stays as is. */
+  function rich(text) {
+    const parts = String(text).split("`");
+    if (parts.length % 2 === 0) {
+      const last = parts.pop();
+      parts[parts.length - 1] += "`" + last;
+    }
+    const fragment = document.createDocumentFragment();
+    parts.forEach((part, i) => {
+      if (part) fragment.append(i % 2 ? h("code", { text: part }) : part);
+    });
+    return fragment;
+  }
+
+  const plain = (text) => String(text).replace(/`/g, "");
+  const addedChip = () => h("span", { class: "added", title: "No viene del material del curso" }, "Añadido");
+
+  function codeBlock(code, label) {
+    return h("pre", { class: "code", tabindex: "0", "aria-label": label || "Código" }, h("code", { text: code }));
+  }
+
+  /* ── Saved progress: one JSON value under study-guide:<id> ── */
+
+  const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+  function flags(value) {
+    const out = Object.create(null);
+    if (!isObject(value)) return out;
+    Object.keys(value).forEach((key) => { if (value[key] === true) out[key] = true; });
+    return out;
+  }
+
+  function score(value) {
+    if (!isObject(value)) return null;
+    const { correct, total } = value;
+    if (!Number.isInteger(correct) || !Number.isInteger(total)) return null;
+    if (total <= 0 || correct < 0 || correct > total) return null;
+    return { correct, total, sig: typeof value.sig === "string" ? value.sig : null };
+  }
+
+  function clean(raw) {
+    const r = isObject(raw) ? raw : {};
+    const quiz = Object.create(null);
+    if (isObject(r.quiz)) {
+      Object.keys(r.quiz).forEach((key) => { const s = score(r.quiz[key]); if (s) quiz[key] = s; });
+    }
+    return {
+      v: 1,
+      lessons: flags(r.lessons),
+      exercises: flags(r.exercises),
+      quiz,
+      exam: score(r.exam),
+      theme: r.theme === "dark" || r.theme === "light" ? r.theme : null,
+    };
+  }
+
+  function storage() {
+    try { return window.localStorage || null; } catch (error) { return null; }
+  }
+
+  function storageFailed() { note.hidden = false; }
+
+  function readState() {
+    const store = storage();
+    if (!store) { storageFailed(); return clean(null); }
+    let raw;
+    try { raw = store.getItem(KEY); } catch (error) { storageFailed(); return clean(null); }
+    try { return clean(JSON.parse(raw || "null")); } catch (error) { return clean(null); }
+  }
+
+  function save() {
+    const store = storage();
+    if (!store) { storageFailed(); return; }
+    try { store.setItem(KEY, JSON.stringify(state)); } catch (error) { storageFailed(); }
+  }
+
+  let state = readState();
+
+  const passed = (s) => Boolean(s) && s.correct / s.total >= PASS;
+  const lessonKey = (mod, index) => mod.num + "-" + index;
+
+  /** Fingerprint of a question set. A saved score counts only for the questions it was earned on. */
+  const signature = (questions) => String(hashString(JSON.stringify(questions)));
+
+  function bestFor(saved, questions) {
+    if (!saved || saved.sig !== signature(questions) || saved.total !== questions.length) return null;
+    return saved;
+  }
+
+  const problems = guide.exam.problems || [];
+  const count = (n, one, many) => n + " " + (n === 1 ? one : many);
+  const quizBest = (mod) => bestFor(state.quiz[mod.num], mod.quiz);
+  const examBest = () => bestFor(state.exam, guide.exam.questions);
+
+  function moduleProgress(mod) {
+    const lessons = mod.lessons.filter((_, i) => state.lessons[lessonKey(mod, i)]).length;
+    const exercises = mod.exercises.filter((ex) => state.exercises[ex.id]).length;
+    const done = lessons + exercises + (passed(quizBest(mod)) ? 1 : 0);
+    return { done, total: mod.lessons.length + mod.exercises.length + 1 };
+  }
+
+  function refreshProgress() {
+    let done = (passed(examBest()) ? 1 : 0) + problems.filter((ex) => state.exercises[ex.id]).length;
+    let total = 1 + problems.length;
+    modules.forEach((mod) => { const p = moduleProgress(mod); done += p.done; total += p.total; });
+    const pct = Math.round((done / total) * 100);
+    const bar = document.getElementById("overall");
+    bar.setAttribute("aria-valuenow", String(pct));
+    bar.firstElementChild.style.width = pct + "%";
+    document.getElementById("overall-label").textContent = pct + " % completado";
+  }
+
+  /* ── Theme and course color ── */
+
+  function luminance(hex) {
+    const channel = (i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+  }
+
+  /** White text on the course color, unless the color is so light that dark ink reads better. */
+  function onCourse(hex) {
+    const l = luminance(hex);
+    const withWhite = 1.05 / (l + 0.05);
+    const withInk = (l + 0.05) / (luminance("#201A18") + 0.05);
+    return withWhite >= withInk ? "#FFFFFF" : "#201A18";
+  }
+
+  function systemDark() {
+    try { return window.matchMedia("(prefers-color-scheme: dark)").matches; } catch (error) { return false; }
+  }
+
+  function applyTheme() {
+    const dark = state.theme ? state.theme === "dark" : systemDark();
+    root.classList.toggle("dark", dark);
+    themeBtn.setAttribute("aria-pressed", String(dark));
+  }
+
+  root.style.setProperty("--course", meta.color);
+  root.style.setProperty("--on-course", onCourse(meta.color));
+  applyTheme();
+  try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); } catch (error) { /* old browser: theme follows the toggle only */ }
+  themeBtn.addEventListener("click", () => {
+    state.theme = root.classList.contains("dark") ? "light" : "dark";
+    save();
+    applyTheme();
+  });
+  document.getElementById("brand").append(rich(meta.title));
+
+  /* ── Dates ── */
+
+  function parseDay(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function isoDay(day) {
+    const pad = (n) => String(n).padStart(2, "0");
+    return day.getFullYear() + "-" + pad(day.getMonth() + 1) + "-" + pad(day.getDate());
+  }
+
+  function longDay(iso) {
+    const day = parseDay(iso);
+    return WEEKDAYS[day.getDay()] + " " + day.getDate() + " de " + MONTHS[day.getMonth()] + " de " + day.getFullYear();
+  }
+
+  function countdown(iso) {
+    const days = Math.round((parseDay(iso) - parseDay(isoDay(new Date()))) / 86400000);
+    if (days > 1) return "faltan " + days + " días";
+    if (days === 1) return "es mañana";
+    if (days === 0) return "es hoy";
+    return "ya pasó";
+  }
+
+  /* ── Diagrams: text is shown as written, backticks included ── */
+
+  function umlBox(item) {
+    const rows = (items) => Boolean(items && items.length) && h("div", { class: "uml-rows" }, items.map((row) => h("div", { text: row })));
+    return h("div", { class: "uml" },
+      h("div", { class: "uml-head" }, item.tag && h("div", { class: "dg-note", text: item.tag }), h("strong", { text: item.name })),
+      rows(item.attrs), rows(item.methods));
+  }
+
+  function cellsNode(part) {
+    const mark = part.mark || [];
+    const cols = part.values.map((value, i) => h("div", { class: "cell-col" },
+      h("div", { class: "cell" + (mark.includes(i) ? " is-marked" : ""), text: String(value) }),
+      part.index !== false && h("div", { class: "cell-index", text: "[" + i + "]" })));
+    return h("div", { class: "dg-scroll" }, part.name && h("div", { class: "dg-name", text: part.name }), h("div", { class: "cells" }, cols));
+  }
+
+  function gridNode(part) {
+    const marked = new Set((part.mark || []).map((m) => m[0] + "," + m[1]));
+    const head = h("tr", null, h("th"), part.rows[0].map((_, c) => h("th", { text: part.head ? part.head[c] : "[" + c + "]" })));
+    const body = part.rows.map((row, r) => h("tr", null,
+      h("th", { text: part.side ? part.side[r] : "[" + r + "]" }),
+      row.map((value, c) => h("td", { class: marked.has(r + "," + c) ? "is-marked" : null, text: String(value) }))));
+    return h("div", { class: "dg-scroll" }, h("table", { class: "grid" }, h("thead", null, head), h("tbody", null, body)));
+  }
+
+  function refsNode(part) {
+    // A reference without "to" holds null.
+    return h("div", { class: "refs" }, part.items.map((item) => h("div", { class: "ref" },
+      h("div", { class: "dg-box", text: item.from }),
+      h("span", { class: "dg-arrow", role: "img", "aria-label": "apunta a", text: "→" }),
+      h("div", { class: "dg-box" + (item.to === undefined ? " is-null" : ""), text: item.to === undefined ? "null (ningún objeto)" : item.to }))));
+  }
+
+  function stepsNode(items) {
+    return h("div", { class: "dg-steps" }, items.map((step, i) => [
+      i > 0 && h("span", { class: "dg-arrow", "aria-hidden": "true", text: "↓" }),
+      h("div", { class: "dg-box", text: step })]));
+  }
+
+  const PARTS = {
+    classes: (part) => h("div", { class: "dg-row" }, part.items.map(umlBox)),
+    tree: (part) => h("div", { class: "dg-tree" },
+      h("div", { class: "dg-row" }, umlBox(part.parent)),
+      h("div", { class: "dg-note", text: "▲ " + (part.label || "extends") }),
+      h("div", { class: "dg-row dg-kids" }, part.kids.map(umlBox))),
+    cells: cellsNode,
+    grid: gridNode,
+    refs: refsNode,
+    steps: (part) => stepsNode(part.items),
+    branch: (part) => h("div", { class: "dg-branch" },
+      h("div", { class: "dg-test", text: "◇ " + part.test }),
+      h("div", { class: "dg-row" }, part.paths.map((path) => h("div", { class: "dg-path" },
+        h("div", { class: "dg-note", text: path.label + " ↓" }), stepsNode(path.steps))))),
+    note: (part) => h("div", { class: "dg-note", text: part.text }),
+  };
+
+  function diagram(block) {
+    return h("figure", { class: "diagram" },
+      h("figcaption", { class: "eyebrow", text: block.title }),
+      h("div", { class: "dg-body" }, block.parts.map((part) => PARTS[part.t](part))));
+  }
+
+  /* ── Content blocks ── */
+
+  function blockNode(block) {
+    if (block.t === "p") return h("p", { class: "text" }, rich(block.text));
+    if (block.t === "list") return h("ul", null, block.items.map((item) => h("li", { class: "text" }, rich(item))));
+    if (block.t === "code") return codeBlock(block.code);
+    if (block.t === "diagram") return diagram(block);
+    return h("div", { class: "callout callout-" + block.type },
+      h("span", { class: "callout-label" }, h("span", { "aria-hidden": "true", text: CALLOUT_ICONS[block.type] }), rich(block.label)),
+      h("p", { class: "text" }, rich(block.text)));
+  }
+
+  function renderBlock(block) {
+    const node = blockNode(block);
+    if (!block.added) return node;
+    return h("div", { class: "added-block" }, addedChip(), node);
+  }
+
+  function sources(mod) {
+    const items = mod.sources.map((s) => h("li", null, s.file + " · pág. " + s.pages));
+    return h("div", { class: "sources" }, h("span", { text: "Fuentes:" }), h("ul", null, items));
+  }
+
+  function preQuestion(mod) {
+    const pq = mod.preQuestion;
+    const answer = h("div", { class: "reveal-answer", tabindex: "-1", hidden: true },
+      h("span", { class: "label", text: "La respuesta" }),
+      h("p", { class: "text" }, rich(pq.reveal)));
+    const button = h("button", { type: "button", class: "btn btn-primary btn-sm mt" }, "Ver la respuesta");
+    button.addEventListener("click", () => {
+      button.hidden = true;
+      answer.hidden = false;
+      answer.focus();
+    });
+    return h("aside", { class: "prequestion", "aria-label": "Antes de empezar" },
+      h("span", { class: "tag" }, "? Antes de empezar", pq.added && addedChip()),
+      h("p", { class: "pq-question text" }, rich(pq.question)),
+      h("textarea", { class: "input", "aria-label": "Escribe tu respuesta aquí…", placeholder: "Escribe tu respuesta aquí…" }),
+      button, answer);
+  }
+
+  function readToggle(key) {
+    const button = h("button", { type: "button", class: "btn btn-outline btn-sm toggle" }, "Lección leída");
+    const paint = () => button.setAttribute("aria-pressed", String(Boolean(state.lessons[key])));
+    button.addEventListener("click", () => {
+      if (state.lessons[key]) delete state.lessons[key];
+      else state.lessons[key] = true;
+      save();
+      paint();
+      refreshProgress();
+    });
+    paint();
+    return button;
+  }
+
+  function lesson(mod, item, index) {
+    return h("section", { class: "lesson" },
+      h("h2", null, rich(item.title)),
+      item.blocks.map(renderBlock),
+      h("div", { class: "lesson-end" }, readToggle(lessonKey(mod, index))));
+  }
+
+  /* ── Exercise: the solution opens after a 2 s pause to think ── */
+
+  function sample(label, text) {
+    return [h("span", { class: "label sample-label", text: label }), codeBlock(text, label)];
+  }
+
+  function exercise(ex) {
+    let phase = "idle";
+    let open = false;
+    let count = FRICTION_SECONDS;
+    const panelId = "solucion-" + ex.id;
+    const button = h("button", { type: "button", class: "reveal", "aria-controls": panelId });
+    const doneLine = h("p", { class: "done-line", text: "✓ Completado" });
+    const steps = ex.steps.map((step, i) => h("li", { class: "step" },
+      h("span", { class: "step-num", "aria-hidden": "true", text: String(i + 1) }),
+      h("div", { class: "step-body" }, h("p", { class: "text" }, rich(step)))));
+    const panel = h("div", { id: panelId, class: "panel", hidden: true },
+      steps.length > 0 && h("ol", { class: "steps", "aria-label": "Solución paso a paso" }, steps),
+      h("div", { class: "answer" }, h("span", { class: "label", text: "Respuesta" }), h("p", { class: "text" }, rich(ex.answer))),
+      ex.answerCode && codeBlock(ex.answerCode, "Código de la respuesta"));
+    const card = h("div", { class: "card exercise" },
+      h("div", { class: "ex-head" },
+        h("span", { class: "ex-num", text: String(ex.num).padStart(2, "0") }),
+        h("span", { class: "ex-title" }, rich(ex.title)),
+        ex.added && addedChip()),
+      h("p", { class: "text" }, rich(ex.prompt)),
+      ex.code && codeBlock(ex.code, "Código del ejercicio"),
+      ex.sampleInput && sample("Ejemplo de entrada", ex.sampleInput),
+      ex.sampleOutput && sample("Ejemplo de salida", ex.sampleOutput),
+      ex.rubric && h("div", { class: "rubric" },
+        h("span", { class: "label", text: "Rúbrica: compara tu solución con esto" }),
+        h("ul", null, ex.rubric.map((item) => h("li", { class: "text" }, rich(item))))),
+      button, panel, doneLine);
+
+    function label() {
+      if (phase === "waiting") return "⧗ Piénsalo… " + count + "s";
+      return open ? "▾ Ocultar solución" : "▸ Ver solución paso a paso";
+    }
+
+    function paint() {
+      const done = Boolean(state.exercises[ex.id]);
+      card.classList.toggle("is-done", done);
+      doneLine.hidden = !done;
+      button.textContent = label();
+      button.setAttribute("aria-expanded", String(open));
+      button.setAttribute("aria-disabled", String(phase === "waiting"));
+      panel.hidden = !open;
+    }
+
+    function tick() {
+      count -= 1;
+      if (count <= 0) phase = "ready";
+      else setTimeout(tick, 1000);
+      paint();
+    }
+
+    button.addEventListener("click", () => {
+      if (open) { open = false; paint(); return; }
+      if (phase === "waiting") return;
+      if (phase === "idle") {
+        phase = "waiting";
+        count = FRICTION_SECONDS;
+        setTimeout(tick, 1000);
+        paint();
+        return;
+      }
+      open = true;
+      if (!state.exercises[ex.id]) {
+        state.exercises[ex.id] = true;
+        save();
+        refreshProgress();
+      }
+      paint();
+    });
+    paint();
+    return card;
+  }
+
+  /* ── Quiz: feedback per option, passes at 70 %, stable shuffled order ── */
+
+  function hashString(s) {
+    let hash = 5381;
+    for (let i = 0; i < s.length; i++) hash = ((hash << 5) + hash + s.charCodeAt(i)) >>> 0;
+    return hash >>> 0;
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffledOrder(length, seed) {
+    const rand = mulberry32(seed);
+    const order = Array.from({ length }, (_, i) => i);
+    for (let i = length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    return order;
+  }
+
+  function moveFocus(group, from, key) {
+    const radios = Array.from(group.querySelectorAll('[role="radio"]'));
+    const current = radios.indexOf(from);
+    const steps = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+    let next = (current + (steps[key] || 0) + radios.length) % radios.length;
+    if (key === "Home") next = 0;
+    if (key === "End") next = radios.length - 1;
+    radios[next].focus();
+  }
+
+  function onRadioKey(event) {
+    const keys = ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "Home", "End"];
+    if (event.target.getAttribute("role") !== "radio" || !keys.includes(event.key)) return;
+    event.preventDefault();
+    moveFocus(event.currentTarget, event.target, event.key);
+  }
+
+  /**
+   * cfg: {id, title, intro, passHint, questions, getBest, setBest, nextHref, nextLabel}
+   */
+  function quiz(cfg) {
+    const section = h("section", { class: "quiz", "aria-label": cfg.title });
+    const total = cfg.questions.length;
+    let attempt = 0;
+
+    function build() {
+      const picked = new Map();
+      const best = cfg.getBest();
+      const result = h("div", { "aria-live": "polite" });
+      const cards = cfg.questions.map((q, qi) => question(q, qi, picked, result));
+      section.replaceChildren(
+        h("p", { class: "eyebrow", text: cfg.title }),
+        h("p", { class: "quiz-intro", text: cfg.intro }),
+        h("div", { class: "quiz-meta" },
+          best && h("span", { class: "micro", text: "Tu mejor resultado: " + best.correct + "/" + best.total }),
+          attempt > 0 && h("span", { class: "micro", text: "Intento " + (attempt + 1) })),
+        ...cards, result);
+    }
+
+    function question(q, qi, picked, result) {
+      const textId = cfg.id + "-q" + qi;
+      const order = shuffledOrder(q.options.length, (hashString(q.text) + attempt * 0x9e3779b1) >>> 0);
+      const feedback = h("div", { "aria-live": "polite" });
+      const buttons = order.map((oi, pos) => h("button", {
+        type: "button", class: "option", role: "radio", "aria-checked": "false",
+        tabindex: pos === 0 ? "0" : "-1", "data-option": String(oi),
+        onclick: () => pick(qi, oi),
+      }, h("span", { class: "mark", "aria-hidden": "true" }), h("span", null, rich(q.options[oi].label))));
+
+      function pick(index, chosen) {
+        if (picked.has(index)) return;
+        picked.set(index, chosen);
+        paintAnswered(q, buttons, chosen, feedback);
+        if (picked.size === total) finish(picked, result);
+      }
+
+      return h("div", { class: "card question" },
+        h("div", { class: "q-label" }, "Pregunta " + (qi + 1) + " de " + total, q.added && addedChip()),
+        h("p", { class: "q-text text", id: textId }, rich(q.text)),
+        q.code && codeBlock(q.code, "Código de la pregunta"),
+        h("div", { class: "options", role: "radiogroup", "aria-labelledby": textId, onkeydown: onRadioKey }, buttons),
+        feedback);
+    }
+
+    function paintAnswered(q, buttons, chosen, feedback) {
+      buttons.forEach((button) => {
+        const oi = Number(button.dataset.option);
+        const right = q.options[oi].correct;
+        const isChosen = oi === chosen;
+        button.classList.toggle("is-correct", right);
+        button.classList.toggle("is-wrong", isChosen && !right);
+        button.setAttribute("aria-checked", String(isChosen));
+        button.setAttribute("aria-disabled", "true");
+        button.tabIndex = isChosen ? 0 : -1;
+        button.firstChild.textContent = right ? "✓" : isChosen ? "✕" : "";
+      });
+      const ok = q.options[chosen].correct;
+      feedback.replaceChildren(h("div", { class: "feedback text " + (ok ? "ok" : "bad") }, rich(q.options[chosen].feedback)));
+    }
+
+    function persist(correct) {
+      // getBest returns null for a score earned on other questions, so it is replaced.
+      const previous = cfg.getBest();
+      if (previous && previous.correct >= correct) return previous;
+      const next = { correct, total, sig: signature(cfg.questions) };
+      cfg.setBest(next);
+      save();
+      refreshProgress();
+      return next;
+    }
+
+    function finish(picked, result) {
+      const correct = cfg.questions.filter((q, i) => q.options[picked.get(i)].correct).length;
+      const best = persist(correct);
+      const pct = correct / total;
+      const message = correct === total ? "¡Excelente! Dominaste el tema."
+        : pct >= 0.8 ? "Muy bien. Revisa las que fallaste y sigue."
+        : "Vale la pena repasar antes de continuar.";
+      const retry = h("button", { type: "button", class: "btn btn-outline" }, "↻ Reintentar quiz");
+      retry.addEventListener("click", () => {
+        attempt += 1;
+        build();
+        section.querySelector('[role="radio"]').focus();
+      });
+      result.replaceChildren(h("div", { class: "result" },
+        h("div", { class: "score" + (pct >= 0.8 ? " good" : ""), text: correct + "/" + total }),
+        h("div", { class: "micro", text: "Respuestas correctas" }),
+        h("p", { text: message }),
+        best.correct > correct && h("p", { class: "micro", text: "Tu mejor resultado: " + best.correct + "/" + best.total }),
+        h("p", null, passed(best)
+          ? h("span", { class: "passed", text: "✓ Quiz aprobado" })
+          : h("span", { class: "hint", text: cfg.passHint })),
+        h("div", { class: "btn-row" }, retry, h("a", { class: "btn btn-primary", href: cfg.nextHref }, cfg.nextLabel + " →"))));
+    }
+
+    build();
+    return section;
+  }
+
+  /* ── Views ── */
+
+  function setView(title, parts) {
+    main.replaceChildren(h("div", { class: "view" }, parts));
+    document.title = title;
+    window.scrollTo(0, 0);
+    refreshProgress();
+  }
+
+  function focusTitle() {
+    const title = main.querySelector("h1");
+    if (title) title.focus({ preventScroll: true });
+  }
+
+  function moduleTitle(mod, tag, props) {
+    return h(tag, props, rich(mod.title), mod.titleItalic && [" ", h("em", null, rich(mod.titleItalic))]);
+  }
+
+  function firstUnfinished() {
+    return modules.find((mod) => { const p = moduleProgress(mod); return p.done < p.total; });
+  }
+
+  function moduleCard(mod) {
+    const p = moduleProgress(mod);
+    const best = quizBest(mod);
+    const status = p.done + "/" + p.total + (passed(best) ? " · quiz aprobado" : "");
+    return h("li", null, h("a", { class: "card module-card" + (p.done === p.total ? " is-complete" : ""), href: "#modulo-" + mod.num },
+      h("span", { class: "ex-num", text: String(mod.num).padStart(2, "0") }),
+      h("span", { class: "card-body" },
+        moduleTitle(mod, "span", { class: "card-title" }),
+        h("span", { class: "card-sub" }, rich(mod.label)),
+        h("span", { class: "card-progress" },
+          h("span", { class: "progress-track", "aria-hidden": "true" },
+            h("span", { class: "progress-fill", style: "display:block;width:" + Math.round((p.done / p.total) * 100) + "%" })),
+          h("span", { class: "micro", text: status })))));
+  }
+
+  function examCard() {
+    const best = examBest();
+    const sub = count(guide.exam.questions.length, "pregunta", "preguntas")
+      + (problems.length ? " · " + count(problems.length, "problema", "problemas") + " para escribir" : "")
+      + (best ? " · mejor resultado " + best.correct + "/" + best.total : "");
+    return h("a", { class: "card module-card" + (passed(best) ? " is-complete" : ""), href: "#simulacro" },
+      h("span", { class: "ex-num", text: "SIM" }),
+      h("span", { class: "card-body" },
+        h("span", { class: "card-title", text: "Simulacro de examen" }),
+        h("span", { class: "card-sub", text: sub })));
+  }
+
+  function planNote() {
+    const exam = meta.examDate;
+    const built = "Plan calculado el " + longDay(payload.builtOn) + ".";
+    if (!exam) return built + " Sin fecha de examen: estudia un módulo por sesión.";
+    if (exam <= payload.builtOn) return built + " La fecha del examen ya había llegado, así que el plan va por sesiones.";
+    return built;
+  }
+
+  function planItem(item) {
+    const found = /^#modulo-(\d+)$/.exec(item.href || "");
+    const mod = found && byNum.get(Number(found[1]));
+    const done = mod && moduleProgress(mod).done === moduleProgress(mod).total;
+    const body = item.href ? h("a", { href: item.href }, rich(item.text)) : rich(item.text);
+    return h("li", null, body, done && h("span", { class: "check", text: " ✓", title: "Módulo completado" }));
+  }
+
+  function planEntry(entry) {
+    // ISO dates compare as strings; a "Del X al Y" entry covers every day in between.
+    const now = isoDay(new Date());
+    const today = Boolean(entry.date) && entry.date <= now && now <= (entry.end || entry.date);
+    return h("li", { class: "card plan-entry" + (today ? " is-today" : "") },
+      h("div", { class: "when" }, entry.when, today && h("span", { class: "today", text: "Hoy" })),
+      h("ul", { class: "plan-items" }, entry.items.map(planItem)));
+  }
+
+  function showHome() {
+    const next = firstUnfinished();
+    const hasAdded = JSON.stringify(guide).includes('"added":true');
+    const resetBtn = h("button", { type: "button", class: "btn btn-ghost btn-sm" }, "Borrar mi progreso");
+    resetBtn.addEventListener("click", () => {
+      if (!window.confirm("¿Borrar todo tu progreso en esta guía?")) return;
+      state = clean({ theme: state.theme });
+      save();
+      showHome();
+    });
+    setView(plain(meta.title), [
+      h("header", { class: "hero" },
+        h("p", { class: "eyebrow" }, rich(meta.subject)),
+        h("h1", { tabindex: "-1" }, rich(meta.title)),
+        meta.student && h("p", { class: "meta-line" }, "Guía de estudio de ", rich(meta.student)),
+        h("p", { class: "meta-line", text: meta.examDate ? "Examen: " + longDay(meta.examDate) + " · " + countdown(meta.examDate) : "Sin fecha de examen" }),
+        next && h("p", { class: "cta" }, h("a", { class: "btn btn-primary btn-lg", href: "#modulo-" + next.num }, "Seguir estudiando: Módulo " + next.num + " →")),
+        hasAdded && h("p", { class: "legend" }, addedChip(), "marca lo que no viene del material del curso: lo agregamos para ayudarte a estudiar.")),
+      h("h2", { class: "section", text: "Módulos" }),
+      h("ul", { class: "cards" }, modules.map(moduleCard), h("li", null, examCard())),
+      h("h2", { class: "section", text: "Plan de estudio" }),
+      h("p", { class: "note", text: planNote() }),
+      h("ol", { class: "plan" }, payload.plan.map(planEntry)),
+      h("h2", { class: "section", text: "Tu progreso" }),
+      h("p", { class: "note", text: "Se guarda en este navegador, en este equipo." }),
+      resetBtn,
+    ]);
+  }
+
+  function pager(index) {
+    const prev = modules[index - 1];
+    const next = modules[index + 1];
+    return h("nav", { class: "pager", "aria-label": "Módulos" },
+      prev && h("a", { class: "btn btn-outline", href: "#modulo-" + prev.num }, "← Módulo " + prev.num),
+      next ? h("a", { class: "btn btn-primary next", href: "#modulo-" + next.num }, "Módulo " + next.num + " →")
+        : h("a", { class: "btn btn-primary next", href: "#simulacro" }, "Ir al simulacro →"));
+  }
+
+  function showModule(mod) {
+    const index = modules.indexOf(mod);
+    const next = modules[index + 1];
+    setView("Módulo " + mod.num + ": " + plain(mod.title), [
+      h("nav", { class: "crumbs", "aria-label": "Ruta" },
+        h("a", { href: "#inicio", text: "← Inicio" }),
+        h("span", { class: "micro", text: "Módulo " + (index + 1) + " de " + modules.length })),
+      h("header", { class: "hero" },
+        h("p", { class: "eyebrow" }, "Módulo " + mod.num + " · ", rich(mod.label)),
+        moduleTitle(mod, "h1", { tabindex: "-1" }),
+        h("p", { class: "lead text" }, rich(mod.lead)),
+        sources(mod)),
+      h("div", { class: "prose" },
+        preQuestion(mod),
+        mod.lessons.map((item, i) => lesson(mod, item, i)),
+        mod.exercises.length > 0 && h("h2", { text: "Ejercicios" }),
+        mod.exercises.map(exercise),
+        quiz({
+          id: "quiz-" + mod.num,
+          title: "Mini-quiz · Módulo " + mod.num,
+          intro: "Elige tu respuesta. Recibes feedback inmediato. Se aprueba con 70% o más; puedes reintentarlo las veces que quieras.",
+          passHint: "Necesitas 70% o más para aprobar este quiz y completar el módulo.",
+          questions: mod.quiz,
+          getBest: () => quizBest(mod),
+          setBest: (best) => { state.quiz[mod.num] = best; },
+          nextHref: next ? "#modulo-" + next.num : "#simulacro",
+          nextLabel: next ? "Continuar" : "Ir al simulacro",
+        })),
+      pager(index),
+    ]);
+  }
+
+  function examIntro() {
+    const questions = count(guide.exam.questions.length, "pregunta", "preguntas");
+    if (!problems.length) return h("p", { class: "lead", text: "Hazlo cuando termines los módulos, como si fuera el examen real." });
+    // Routing uses the hash, so the jump to part 2 scrolls instead of linking.
+    const jump = h("button", { type: "button", class: "btn btn-outline btn-sm" }, "Ir a la parte 2");
+    jump.addEventListener("click", () => document.getElementById("parte-2").scrollIntoView());
+    return [
+      h("p", { class: "lead", text: "Hazlo cuando termines los módulos, como si fuera el examen real. Tiene dos partes y puedes hacerlas en el orden que quieras." }),
+      h("ul", { class: "plan-items" },
+        h("li", { text: "Parte 1: " + questions + ". Elige una opción en cada una; al elegir ves si acertaste y por qué." }),
+        h("li", { text: "Parte 2: " + count(problems.length, "problema", "problemas") + " para escribir. Resuélvelos por tu cuenta, compara con el ejemplo y la rúbrica, y después abre la solución." })),
+      h("p", { class: "mt" }, jump),
+    ];
+  }
+
+  function problemsSection() {
+    if (!problems.length) return null;
+    return h("section", { class: "prose", id: "parte-2", "aria-label": "Parte 2" },
+      h("h2", { text: "Parte 2: problemas para escribir" }),
+      h("p", { class: "note", text: "Escribe la solución completa; si es un programa, pruébalo en tu computadora con el ejemplo de entrada. Esta página no ejecuta ni califica tu código: compáralo con la rúbrica y con la solución." }),
+      problems.map(exercise));
+  }
+
+  function showExam() {
+    setView("Simulacro de examen · " + plain(meta.title), [
+      h("nav", { class: "crumbs", "aria-label": "Ruta" }, h("a", { href: "#inicio", text: "← Inicio" })),
+      h("header", { class: "hero" },
+        h("p", { class: "eyebrow" }, rich(meta.subject)),
+        h("h1", { tabindex: "-1", text: "Simulacro de examen" }),
+        examIntro()),
+      h("div", { class: "prose" }, quiz({
+        id: "simulacro",
+        title: (problems.length ? "Parte 1 · " : "Simulacro · ") + count(guide.exam.questions.length, "pregunta", "preguntas"),
+        intro: "Elige tu respuesta. Recibes feedback inmediato. Se aprueba con 70% o más; puedes reintentarlo las veces que quieras.",
+        passHint: "Necesitas 70% o más para aprobar el simulacro.",
+        questions: guide.exam.questions,
+        getBest: examBest,
+        setBest: (best) => { state.exam = best; },
+        nextHref: "#inicio",
+        nextLabel: "Volver al inicio",
+      })),
+      problemsSection(),
+    ]);
+  }
+
+  function route() {
+    const found = /^#modulo-(\d+)$/.exec(location.hash);
+    const mod = found && byNum.get(Number(found[1]));
+    if (mod) return showModule(mod);
+    if (location.hash === "#simulacro") return showExam();
+    return showHome();
+  }
+
+  window.addEventListener("hashchange", () => { route(); focusTitle(); });
+  route();
+})();
+</script>
+</body>
+</html>

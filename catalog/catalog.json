@@ -546,7 +546,6 @@
       "tools": [],
       "path": "skills/brand-guidelines",
       "files": [
-        ".DS_Store",
         "SKILL.md",
         "THIRD_PARTY_NOTICES.md",
         "assets/brand-guidelines-template.md",
@@ -583,7 +582,6 @@
       "tools": [],
       "path": "skills/brand-strategy-brief",
       "files": [
-        ".DS_Store",
         "SKILL.md",
         "assets/brand-brief-template.md",
         "evals/triggers.json",
@@ -634,7 +632,6 @@
       "tools": [],
       "path": "skills/color-system",
       "files": [
-        ".DS_Store",
         "SKILL.md",
         "assets/palette.template.json",
         "evals/triggers.json",
@@ -656,7 +653,6 @@
       "tools": [],
       "path": "skills/competitor-research",
       "files": [
-        ".DS_Store",
         "SKILL.md",
         "assets/competitor-research-brief.md",
         "evals/triggers.json",
@@ -687,7 +683,6 @@
       "tools": [],
       "path": "skills/design-tokens",
       "files": [
-        ".DS_Store",
         "SKILL.md",
         "THIRD_PARTY_NOTICES.md",
         "assets/example.tokens.json",
@@ -777,7 +772,6 @@
       "tools": [],
       "path": "skills/homepage-copy-audit",
       "files": [
-        ".DS_Store",
         "SKILL.md",
         "assets/homepage-rewrite-template.md",
         "evals/triggers.json",
@@ -1293,7 +1287,6 @@
       "tools": [],
       "path": "skills/startup-positioning-audit",
       "files": [
-        ".DS_Store",
         "SKILL.md",
         "assets/audit-report-template.md",
         "assets/executive-summary-template.md",
@@ -1309,6 +1302,32 @@
         "references/sample-output.md",
         "references/scoring-rubric.md",
         "references/traction-hypotheses-framework.md"
+      ]
+    },
+    {
+      "name": "study-guide",
+      "description": "Turns the files of a school or university course (PDF, PPTX, DOCX, text, past exams) into an exam study guide with lessons, exercises with hidden solutions, quizzes, a mock exam and a study plan up to the exam date, as a standalone HTML file, as guias-app course pages or both. Use when someone wants a study guide, guía de estudio or exam preparation built from class material. Not for publishing or selling a study guide (use ebook-publishing), writing a textbook for publication or a literature review.",
+      "version": "0.1.0",
+      "requires": [],
+      "tools": [
+        "python3",
+        "pdftotext",
+        "pdfinfo",
+        "pdftoppm"
+      ],
+      "path": "skills/study-guide",
+      "files": [
+        "SKILL.md",
+        "assets/guide.html",
+        "evals/triggers.json",
+        "references/guias-app.md",
+        "references/guide-format.md",
+        "scripts/build_guiasapp.py",
+        "scripts/build_html.py",
+        "scripts/check_java.py",
+        "scripts/extract.py",
+        "scripts/test_study_guide.py",
+        "scripts/validate.py"
       ]
     },
     {
@@ -1350,7 +1369,6 @@
       "tools": [],
       "path": "skills/typography-system",
       "files": [
-        ".DS_Store",
         "SKILL.md",
         "THIRD_PARTY_NOTICES.md",
         "evals/triggers.json",
